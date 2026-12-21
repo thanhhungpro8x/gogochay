@@ -98,7 +98,15 @@
     addSelectors(customSelectors);
     if (aggressive.enabled && !onList(aggressive.off || [])) startAggressive();
     if (cookies) startCookieHiding();
-    if (fbSponsored && isTop && self.GoGoChayFB && /(^|\.)facebook\.com$/.test(host)) startFacebookSponsored();
+    if (fbSponsored) startFacebookSponsored();
+  });
+
+  // Cookie banners and Facebook ads are switched on/off from the tray without reloading
+  // the page (on Facebook a reload would lose your place in the feed).
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || paused) return;
+    if (changes.cookies) (changes.cookies.newValue ? startCookieHiding : stopCookieHiding)();
+    if (changes.fbSponsored) (changes.fbSponsored.newValue ? startFacebookSponsored : stopFacebookSponsored)();
   });
 
   // ---- cookie banners (opt-in, off by default) ----------------------------------
@@ -116,9 +124,18 @@
       insertPlain(sheet, group.slice(mid));
     }
   }
+  let cookieOn = false;
+  function stopCookieHiding() {
+    cookieOn = false;
+    document.getElementById('gogochay-cookie-style')?.remove();
+    document.getElementById('gogochay-cookie-scroll')?.remove();
+    cookieGroups.length = 0;
+  }
   async function startCookieHiding() {
+    if (cookieOn) return;
+    cookieOn = true;
     const selectors = await chrome.runtime.sendMessage({ type: 'adtray:cookieSelectors', host }).catch(() => []);
-    if (!selectors?.length) return;
+    if (!selectors?.length || !cookieOn || document.getElementById('gogochay-cookie-style')) return;
     const el = document.createElement('style');
     el.id = 'gogochay-cookie-style';
     (document.head || document.documentElement).appendChild(el);
@@ -126,6 +143,7 @@
     // Many banners also lock scrolling on <html>/<body>. Unlock it, but only when one of
     // the hidden banners is really on this page.
     const unlock = () => {
+      if (!cookieOn) return;
       const locked = [document.documentElement, document.body].some((n) => n && getComputedStyle(n).overflowY === 'hidden');
       if (!locked) return;
       const found = cookieGroups.some((g) => { try { return !!document.querySelector(g.join(',')); } catch { return false; } });
@@ -146,14 +164,23 @@
     self.GoGoChayFB.scan(document, (post) => post.hasAttribute(SPONSOR_ATTR), (post, name) => post.setAttribute(SPONSOR_ATTR, name));
   }
 
+  let fbObserver = null;
+  let fbRuleAdded = false;
   function startFacebookSponsored() {
-    addSelectors([`[${SPONSOR_ATTR}]`]);
+    if (fbObserver || !isTop || !self.GoGoChayFB || !/(^|\.)facebook\.com$/.test(host)) return;
+    if (!fbRuleAdded) { addSelectors([`[${SPONSOR_ATTR}]`]); fbRuleAdded = true; }
     let timer = null;
-    const schedule = () => { if (!timer) timer = setTimeout(() => { timer = null; scanSponsored(); }, 300); }; // throttle: busy pages never stop changing
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanSponsored, { once: true });
+    const schedule = () => { if (!timer) timer = setTimeout(() => { timer = null; if (fbObserver) scanSponsored(); }, 300); }; // throttle: busy pages never stop changing
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => fbObserver && scanSponsored(), { once: true });
     else scanSponsored();
     // links get their real address late (e.g. the "Ad" link on hover): watch href too
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    fbObserver = new MutationObserver(schedule);
+    fbObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+  }
+  function stopFacebookSponsored() {
+    fbObserver?.disconnect();
+    fbObserver = null;
+    for (const el of document.querySelectorAll(`[${SPONSOR_ATTR}]`)) el.removeAttribute(SPONSOR_ATTR);
   }
 
   // ---- aggressive mode (opt-in, off by default) -------------------------------

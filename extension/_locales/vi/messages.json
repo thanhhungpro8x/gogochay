@@ -438,5 +438,13 @@
   },
   "itemSponsoredNoName": {
     "message": "Bài được tài trợ"
+  },
+  "itemSideAds": {
+    "message": "Quảng cáo cột bên phải ($X$)",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
   }
 }

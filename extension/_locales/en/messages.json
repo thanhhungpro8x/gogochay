@@ -438,5 +438,13 @@
   },
   "itemSponsoredNoName": {
     "message": "Sponsored post"
+  },
+  "itemSideAds": {
+    "message": "Side-column ads ($X$)",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
   }
 }

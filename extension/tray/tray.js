@@ -53,7 +53,8 @@ function friendly(item) {
   const quote = item.imgAlt || item.text || '';
   let title;
   let empty = false;
-  if (item.sponsor != null) title = item.sponsor ? t('itemSponsored', [item.sponsor]) : t('itemSponsoredNoName');
+  if (item.sponsor?.startsWith('rail:')) title = t('itemSideAds', [item.sponsor.slice(5) || '…']);
+  else if (item.sponsor != null) title = item.sponsor ? t('itemSponsored', [item.sponsor]) : t('itemSponsoredNoName');
   else if (item.custom) title = t('itemCustom');
   else if (source) title = source;
   else if (item.hasImg || item.imgAlt) title = t('itemImage');
@@ -220,11 +221,11 @@ $('domainCheck').addEventListener('change', async (e) => {
   refresh();
 });
 
+// applied by the open page straight away: no reload (on Facebook it would lose your place)
 for (const key of ['cookies', 'fbSponsored']) {
   $(key).addEventListener('change', async (e) => {
     await chrome.storage.local.set({ [key]: e.target.checked });
-    await chrome.tabs.reload(tabId);
-    setTimeout(refresh, 900);
+    setTimeout(refresh, 700);
   });
 }
 

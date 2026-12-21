@@ -23,5 +23,47 @@
   <div aria-posinset="9" id="post-comment"><h4>Bạn D</h4><span>3 giờ</span>
     <div><span>Một bài viết bình thường khá dài để làm thân bài, kể chuyện cuối tuần đi chơi với gia đình ở Versailles.</span></div>
     <div role="article"><a href="/e">Bạn E</a><span>Ad</span></div></div>
+  <!-- label drawn as an SVG that refers to a text elsewhere; links only filled in on hover -->
+  <div aria-posinset="11" id="post-svg"><h4>BenQ</h4>
+    <div><a href="#"><svg width="20" height="12"><use href="#lbl-svg"></use></svg></a> · <span aria-label="Public">🌐</span></div>
+    <div><span>Améliore l'éclairage de ton bureau avec la ScreenBar Pro, du 7 au 20 décembre, moins quinze pour cent.</span></div></div>
+  <!-- no label found, card address not filled in yet: caption "AMAZON.FR" + "Order now" -->
+  <div aria-posinset="12" id="post-cta-lazy"><h4>BenQ France</h4>
+    <a href="#"><div><span>amazon.fr</span></div><div><span>BenQ ScreenBar Pro Light Bar</span></div><div role="button"><span>Order now</span></div></a></div>
+  <!-- a shared link whose address isn't filled in yet: caption but no ad button -->
+  <div aria-posinset="13" id="post-share-lazy"><h4>Bạn F</h4>
+    <a href="#"><div><span>vnexpress.net</span></div><div><span>Tin mới nhất hôm nay</span></div></a></div>
+  <!-- the real 2026 markup (FDJ ad, label and button drawn as <svg><use>, links filled in on hover) -->
+  <div aria-posinset="14" id="post-svg-real"><div data-ad-rendering-role="profile_name"><a href="https://www.facebook.com/FDJ?__cft__[0]=AZ" role="link">FDJ</a></div>
+    <a href="#" role="link"><span aria-labelledby="_r_97_"><svg style="height: 16.3px; overflow: visible; margin-right: -131px; width: 147px"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#SvgWml1" y="12.5"></use></svg></span></a>
+    <span aria-hidden="true">·</span>
+    <div data-ad-rendering-role="story_message"><div data-ad-preview="message"><span>Mardi et vendredi, le jackpot vous attend. Prêt à tenter votre chance ?</span></div></div>
+    <a href="?__cft__[0]=AZ" role="link"><div data-ad-rendering-role="meta"><span>fdj.fr</span></div><span data-ad-rendering-role="title">EuroMillions : Jackpot 2 fois par semaine !</span></a>
+    <div data-ad-rendering-role="cta-button"><a aria-label="" href="#" role="link"><span aria-labelledby="_r_9h_"><svg><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#SvgWml13"></use></svg></span></a></div></div>
+  <!-- a normal post where even the time is drawn as <svg><use> (in case Facebook does that too): must stay -->
+  <div aria-posinset="15" id="post-svg-time"><div data-ad-rendering-role="profile_name"><a href="/friend" role="link">Bạn G</a></div>
+    <a href="#" role="link"><span aria-labelledby="_r_99_"><svg><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#SvgWml7"></use></svg></span></a>
+    <div data-ad-rendering-role="story_message"><span>Cuối tuần cả nhà đi Versailles, trời lạnh nhưng nắng đẹp, các con chơi rất vui.</span></div></div>
 </div>
+<!-- Chrome's 2026 feed: no aria-posinset, each post is wrapped in data-virtualized; the
+     whole feed sits in another data-virtualized box that must never be hidden -->
+<div data-virtualized="false" id="chrome-feed">
+  <div data-virtualized="false" id="post-chrome-ad"><div data-ad-rendering-role="profile_name"><a href="https://www.facebook.com/TheYankeeCandle">The Yankee Candle Company</a></div>
+    <a href="?__cft__[0]=AZgo2y" role="link"><svg><use xlink:href="#SvgWml1" xmlns:xlink="http://www.w3.org/1999/xlink"></use></svg></a>
+    <div data-ad-rendering-role="story_message"><span>Jeu concours – Calendrier de l'Avent, jour 12 ! L'envie d'une bougie aux airs d'évasion tropicale ?</span></div>
+    <div data-ad-rendering-role="cta-"><a href="#" role="link"><svg><use xlink:href="#SvgWml13" xmlns:xlink="http://www.w3.org/1999/xlink"></use></svg></a></div></div>
+  <div data-virtualized="false" id="post-chrome-normal"><div data-ad-rendering-role="profile_name"><a href="https://www.facebook.com/CNEWSofficiel">CNEWS</a></div>
+    <a href="?__cft__[0]=AZgbYb" role="link"><svg><use xlink:href="#SvgWml121" xmlns:xlink="http://www.w3.org/1999/xlink"></use></svg></a>
+    <div data-ad-rendering-role="story_message"><span>Une information importante ce matin pour tous les automobilistes de la région parisienne et d'ailleurs.</span></div>
+    <a href="#"><div data-ad-rendering-role="meta"><span>cnews.fr</span></div><span data-ad-rendering-role="title">Le titre de l'article</span></a></div>
+</div>
+<!-- right column: the "Sponsored" box (links leave Facebook) and the contacts (they don't) -->
+<div role="complementary">
+  <section id="rail-ads"><h3>Sponsored&#8203;</h3>
+    <a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fwww.delonghi.com%2F" role="link"><span style="clip-path: inset(50%)">Advertiser</span><img alt=""><span>Machines expresso manuelles</span><div>delonghi.com</div></a>
+    <a href="https://www.bosch-homecomfort.com/fr/fr/residentiel/devis-gratuit-pac.html?utm_source=meta&amp;fbclid=IwZX" rel="nofollow" role="link" target="tarnPulley"><span style="clip-path: inset(50%)">Advertiser</span><span>Eligible aux aides financières</span><div>bosch-homecomfort.com</div></a></section>
+  <section id="rail-contacts"><h3>Contacts</h3><a href="/messages/t/123">Bạn A</a><a href="/messages/t/456">Bạn B</a>
+    <a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2F">a link someone shared</a></section>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs><text id="lbl-svg">Ad</text><text id="SvgWml1"><tspan>A</tspan><tspan>d</tspan><tspan opacity="0">kq7xz</tspan></text><text id="SvgWml13">Jouer</text><text id="SvgWml7">2 h</text><g id="SvgWml121"></g></defs></svg>
 </body></html>

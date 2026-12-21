@@ -265,10 +265,11 @@ await ck.goto(`http://news.test:${PORT}/cookies.html`, { waitUntil: 'load' });
 await new Promise((r) => setTimeout(r, 700));
 const bannerShown = () => ck.evaluate(() => getComputedStyle(document.getElementById('cookie-banner')).display !== 'none');
 ok(await bannerShown(), 'cookie banners are left alone by default');
+await ck.evaluate(() => { window.__noReload = true; });
 await sw.evaluate(() => chrome.storage.local.set({ cookies: true }));
-await ck.reload({ waitUntil: 'load' });
 await until(async () => !(await bannerShown()), 'cookie banner hidden');
 ok(!(await bannerShown()), 'cookie banner hidden when the option is on');
+ok(await ck.evaluate(() => window.__noReload === true), 'turning it on did not reload the page');
 await until(() => ck.evaluate(() => getComputedStyle(document.body).overflowY !== 'hidden'), 'scroll unlocked', 9000);
 ok(await ck.evaluate(() => getComputedStyle(document.body).overflowY !== 'hidden'), 'page can scroll again after hiding the banner');
 const enabledSets = await sw.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets());
@@ -276,6 +277,9 @@ ok(enabledSets.includes('cookies'), 'cookie network rules switched on: ' + enabl
 const ckTab = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
 const ckList = await sw.evaluate((id) => chrome.tabs.sendMessage(id, { type: 'adtray:list' }, { frameId: 0 }), ckTab);
 ok(!ckList.items.some((i) => i.ident.includes('cookie-banner')), 'cookie banners are not listed as ads in the tray');
+await sw.evaluate(() => chrome.storage.local.set({ cookies: false }));
+await until(async () => bannerShown(), 'cookie banner back');
+ok((await bannerShown()) && (await ck.evaluate(() => window.__noReload === true)), 'turning it off shows the banner again, still without reloading');
 await sw.evaluate(() => chrome.storage.local.remove('cookies'));
 await new Promise((r) => setTimeout(r, 300));
 ok(!(await sw.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets())).includes('cookies'), 'cookie network rules off again');
@@ -288,10 +292,24 @@ await fbp.goto(`http://news.test:${PORT}/fb.html`, { waitUntil: 'load' });
 await fbp.addScriptTag({ path: path.join(EXT, 'fb-sponsored.js') });
 const flagged = await fbp.evaluate(() => [...document.querySelectorAll('[aria-posinset]')]
   .filter((p) => self.GoGoChayFB.isSponsored(p)).map((p) => p.id + '=' + self.GoGoChayFB.sponsorName(p)));
+const chromeFeed = await fbp.evaluate(() => {
+  const marked = new Set();
+  self.GoGoChayFB.scan(document.getElementById('chrome-feed'), (p) => marked.has(p), (p) => marked.add(p));
+  return [...marked].map((p) => p.id);
+});
+ok(chromeFeed.length === 1 && chromeFeed[0] === 'post-chrome-ad',
+  'Facebook (Chrome layout, data-virtualized): only the ad post is hidden, never the whole feed: ' + chromeFeed.join(','));
+const rail = await fbp.evaluate(() => {
+  const marked = new Map();
+  self.GoGoChayFB.scan(document.querySelector('[role="complementary"]').parentElement, (p) => marked.has(p), (p, n) => marked.set(p, n));
+  return [...marked].filter(([p]) => p.id.startsWith('rail-')).map(([p, n]) => p.id + '=' + n);
+});
+ok(rail.length === 1 && rail[0] === 'rail-ads=rail:delonghi.com, bosch-homecomfort.com',
+  'Facebook right column (Chrome and Safari links): the Sponsored box is hidden, the contacts are not: ' + rail.join(' | '));
 const ids = flagged.map((x) => x.split('=')[0]);
-ok(['post-adlink', 'post-scrambled', 'post-ad-label', 'post-fr', 'post-cta'].every((id) => ids.includes(id)),
-  'Facebook: ads recognised ("Sponsored", scrambled, "Ad", "Publicité", "Learn more" button): ' + flagged.join(', '));
-ok(!['post-normal', 'post-word', 'post-share', 'post-comment'].some((id) => ids.includes(id)),
+ok(['post-adlink', 'post-scrambled', 'post-ad-label', 'post-fr', 'post-cta', 'post-svg', 'post-cta-lazy', 'post-svg-real'].every((id) => ids.includes(id)),
+  'Facebook: ads recognised ("Sponsored", scrambled, "Ad", "Publicité", SVG label, "Learn more"/"Order now" button): ' + flagged.join(', '));
+ok(!['post-normal', 'post-word', 'post-share', 'post-comment', 'post-share-lazy', 'post-svg-time'].some((id) => ids.includes(id)),
   'Facebook: normal posts stay (word in text, shared link, a comment saying "Ad")');
 // Like the real feed: the post appears empty, is filled in seconds later, and the page
 // never stops changing meanwhile (timestamps, videos). It must still be caught.

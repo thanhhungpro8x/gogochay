@@ -23,8 +23,22 @@
     'nousconsulter', 'tìmhiểuthêm', 'muangay', 'đăngký', 'đặtngay', 'tảixuống', 'nhậnưuđãi', 'đặthàngngay', 'liênhệ',
     'mehrdazu', 'jetztkaufen', 'registrieren', 'másinformación', 'comprar', 'registrarte', 'scoprildipiù', 'acquista']);
   const squash = (t) => (t || '').replace(/[^\p{L}]/gu, '').toLowerCase();
-  const shown = (el) => (el.innerText ?? el.textContent ?? '');
+  // Text as a person sees it. Facebook may draw the label as an SVG that only *refers*
+  // (<use href="#id">) to a text kept elsewhere in the page: follow those references.
+  function shown(el) {
+    let t = el.innerText ?? el.textContent ?? '';
+    if (el instanceof SVGElement && !t.trim()) t = el.textContent || '';
+    for (const u of el.matches?.('use') ? [el] : el.querySelectorAll?.('use') || []) {
+      const id = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace(/^#/, '');
+      const ref = id && document.getElementById(id);
+      if (ref) t += ref.textContent;
+    }
+    return t;
+  }
+  // The small grey site name of a link card ("AMAZON.FR"): ads and shared links have one.
+  const DOMAIN_CAPTION = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
   const offFacebook = (href) => {
+    if (!/^https?:\/\//i.test(href || '')) return false; // "/messages/…", "#", "?__cft__…": Facebook's own pages
     try {
       const u = new URL(href, location.href);
       return !/(^|\.)(facebook|fb|messenger|instagram)\.com$/.test(u.hostname) || /^l[m]?\.facebook\.com$/.test(u.hostname);
@@ -33,6 +47,9 @@
 
   function isSponsored(post) {
     if (post.querySelector('a[href*="/ads/about"], a[href*="ad_preferences"], a[href*="/ads/preferences"]')) return true;
+    // The ad's button ("Order now", "Jouer"…) sits in a box Facebook marks for its own ad
+    // rendering, and draws its text as an SVG. Normal posts, shared links included, don't have it.
+    if (post.querySelector('[data-ad-rendering-role^="cta"]')) return true;
     // Only the header, i.e. what comes before the post's text: a comment that just says "Ad" must not count.
     const all = post.querySelectorAll('*');
     let bodyStart = null;
@@ -51,15 +68,18 @@
       }
     }
     let n = 0;
-    for (const el of post.querySelectorAll('a, [role="link"], [role="button"], svg text, span[dir], span')) {
+    for (const el of post.querySelectorAll('a, [role="link"], [role="button"], svg, span[dir], span')) {
       if (!inHeader(el)) break;
       if (el.textContent.length > 60) continue;
       if (++n > 120) break;
       if (SPONSOR_WORDS.has(squash(shown(el)))) return true;
     }
-    // an ad's call-to-action button ("Learn more"…) on a post that links off Facebook
-    // (a normal shared link has the link card, but never such a button)
-    if ([...post.querySelectorAll('a[href]')].some((a) => offFacebook(a.getAttribute('href')))) {
+    // an ad's call-to-action button ("Learn more", "Order now"…) on a link card. Facebook
+    // fills in the card's real address only on hover, so the card is also recognised by
+    // its site-name caption. A normal shared link has the card, but never such a button.
+    const hasCard = [...post.querySelectorAll('a[href]')].some((a) => offFacebook(a.getAttribute('href')))
+      || [...post.querySelectorAll('span, div')].some((el) => el.childElementCount === 0 && DOMAIN_CAPTION.test(el.textContent.trim()));
+    if (hasCard) {
       let m = 0;
       for (const el of post.querySelectorAll('[role="button"], a, span')) {
         if (el.textContent.length > 30) continue;
@@ -71,14 +91,18 @@
   }
 
 
-  const POSTS = '[aria-posinset], [data-pagelet^="FeedUnit"], div[role="article"]';
+  // A feed post: Safari gets aria-posinset on it, Chrome only data-virtualized (2026).
+  const POSTS = '[aria-posinset], [data-virtualized], [data-pagelet^="FeedUnit"], div[role="article"]';
   const sponsorName = (post) => post.querySelector('h2, h3, h4, strong, [data-ad-rendering-role="profile_name"]')
     ?.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) || '';
 
   // The feed post a node belongs to (not a comment inside it).
+  // Never climbs to a box that holds more than one post (that would hide the whole feed).
+  const onePost = (el) => el.querySelectorAll('[data-ad-rendering-role="profile_name"]').length <= 1;
   function postOf(node) {
     let post = node.closest(POSTS);
-    for (let up = post?.parentElement?.closest(POSTS); up; up = up.parentElement?.closest(POSTS)) post = up;
+    if (post && !onePost(post)) return null;
+    for (let up = post?.parentElement?.closest(POSTS); up && onePost(up); up = up.parentElement?.closest(POSTS)) post = up;
     return post;
   }
 
@@ -87,7 +111,24 @@
   // its content changes, not a fixed number of times.
   const seen = new WeakMap(); // post -> size of its content when last checked
   /** Finds ad posts under `root` that aren't marked yet; calls mark(post, sponsorName). */
+  // The "Sponsored" box in the right column: a <section> in the complementary area whose
+  // links all leave Facebook (through l.facebook.com in Chrome, straight to the
+  // advertiser in Safari). Contacts, birthdays and group chats there only link inside
+  // Facebook, so they are never touched.
+  function railAds(root) {
+    const found = new Set();
+    for (const sec of root.querySelectorAll('[role="complementary"] section')) {
+      const links = [...sec.querySelectorAll('a[href]')];
+      if (links.length && links.every((l) => offFacebook(l.getAttribute('href')))) found.add(sec);
+    }
+    return [...found];
+  }
+  const railName = (sec) => 'rail:' + [...sec.querySelectorAll('div, span')]
+    .filter((e) => e.childElementCount === 0 && DOMAIN_CAPTION.test(e.textContent.trim()))
+    .map((e) => e.textContent.trim()).slice(0, 3).join(', ');
+
   function scan(root, isMarked, mark) {
+    for (const sec of railAds(root)) if (!isMarked(sec)) mark(sec, railName(sec));
     // fast path: the "Why am I seeing this ad?" link
     for (const a of root.querySelectorAll('a[href*="/ads/about"], a[href*="ad_preferences"]')) {
       const post = postOf(a);

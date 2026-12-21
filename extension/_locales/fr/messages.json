@@ -438,5 +438,13 @@
   },
   "itemSponsoredNoName": {
     "message": "Publication sponsorisée"
+  },
+  "itemSideAds": {
+    "message": "Pubs de la colonne de droite ($X$)",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
   }
 }
