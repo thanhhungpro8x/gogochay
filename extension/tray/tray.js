@@ -186,7 +186,18 @@ async function refresh() {
   } else {
     for (const g of groupItems(res.items)) list.append(renderItem(g));
   }
+  lastSignature = signature(res);
 }
+
+// Ads often load after the page: while the tray is open, check every 1.5 s and redraw
+// when what's hidden has changed (nothing leaves the browser; it asks the page only).
+let lastSignature = '';
+const signature = (res) => res ? res.items.map((i) => i.id + (i.shown ? '+' : '-')).join(',') + '|' + res.customCount : '';
+setInterval(async () => {
+  if (tabId == null || document.hidden) return;
+  const res = await send({ type: 'adtray:list' }).catch(() => null);
+  if (signature(res) !== lastSignature) refresh();
+}, 1500);
 
 $('enabled').addEventListener('change', async (e) => {
   if (!host) return;

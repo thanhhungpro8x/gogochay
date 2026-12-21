@@ -526,11 +526,21 @@
     try { return new URL(url, location.href).hostname; } catch { return ''; }
   }
 
+  // Text a reader would see: not the code of <script>/<style> tags hidden with the ad.
+  function visibleText(el) {
+    let out = '';
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement?.closest('script, style, noscript, template') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    for (let n = walker.nextNode(); n && out.length < 300; n = walker.nextNode()) out += n.data + ' ';
+    return out;
+  }
+
   function describe(el) {
     const link = el.matches('a[href]') ? el : el.querySelector('a[href]');
     const frame = el.matches('iframe[src]') ? el : el.querySelector('iframe[src]');
     const img = el.matches('img') ? el : el.querySelector('img');
-    const text = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const text = visibleText(el).replace(/\s+/g, ' ').trim().slice(0, 120);
     let w = el.getAttribute('width') || frame?.getAttribute('width') || img?.getAttribute('width') || '';
     let h = el.getAttribute('height') || frame?.getAttribute('height') || img?.getAttribute('height') || '';
     let atTop = false;

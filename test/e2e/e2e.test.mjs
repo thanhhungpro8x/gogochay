@@ -88,13 +88,23 @@ ok(!hits.some(h => h.startsWith('ib.adnxs.com') || h.includes('adsbygoogle')), '
 const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
 const list = await sw.evaluate(id => chrome.tabs.sendMessage(id, { type: 'adtray:list' }, { frameId: 0 }), tabId);
 ok(['#AdBox2', '.ad-slot', '.adsbygoogle'].every((k) => list.items.some((i) => i.ident.includes(k))), 'tray lists the hidden ads: ' + JSON.stringify(list.items.map(i => i.ident + '|' + (i.linkHost||i.frameHost))));
+const scriptItem = list.items.find((i) => i.ident.includes('scriptslot'));
+ok(scriptItem && !scriptItem.text.includes('appSettings'), 'the tray never quotes the code of a <script> hidden with an ad: ' + JSON.stringify(scriptItem?.text));
 const badge = await sw.evaluate(id => chrome.action.getBadgeText({ tabId: id }), tabId);
 console.log('badge text (rendered by Chrome):', badge);
 
 // screenshot the tray: open popup
 try { await sw.evaluate(() => chrome.action.openPopup()); } catch (e) { console.log('openPopup:', e.message); }
 const popupT = await browser.waitForTarget(t => t.url().includes('tray.html'), { timeout: 5000 }).catch(() => null);
-if (popupT) { const p = await popupT.asPage(); await new Promise(r => setTimeout(r, 1200)); await p.screenshot({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), 'tray.png') }); console.log('screenshot saved'); }
+if (popupT) {
+  const p = await popupT.asPage(); await new Promise(r => setTimeout(r, 1200)); await p.screenshot({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), 'tray.png') }); console.log('screenshot saved');
+  // an ad that appears while the tray is open shows up in it without pressing Refresh
+  const rows = () => p.evaluate(() => document.querySelectorAll('#list .item').length);
+  const before = await rows();
+  await page.evaluate(() => { const d = document.createElement('div'); d.id = 'AdBox2'; d.className = 'late-ad'; d.innerHTML = '<a href="https://late.example.net/">Late ad</a>'; document.body.append(d); });
+  await until(async () => (await rows()) > before, 'tray updates by itself', 6000);
+  ok((await rows()) > before, 'the open tray shows an ad that appeared later, without pressing Refresh');
+}
 
 // reveal one
 await sw.evaluate((id, item) => chrome.tabs.sendMessage(id, { type: 'adtray:show', id: item }, { frameId: 0 }), tabId, list.items[0].id);

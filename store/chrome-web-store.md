@@ -1,4 +1,4 @@
-# Chrome Web Store: submission kit (GoGoChay 1.0.0)
+# Chrome Web Store: submission kit (GoGoChay 1.2.0)
 
 Developer Dashboard: https://chrome.google.com/webstore/devconsole. One-time registration fee: 5 USD.
 
@@ -30,9 +30,10 @@ GoGoChay blocks ads, shows you what it hid, and warns you when a web address onl
 • Blocks ad requests with EasyList, Liste FR (French sites) and ABPVN (Vietnamese sites). The browser does the blocking itself, so GoGoChay never sees your traffic.
 • Hides banners, "Sponsored" blocks and empty ad placeholders as the page loads.
 • Optional aggressive blocking (off by default) also hides boxes that look like ads on sites no list covers. It can be turned off per site.
+• Also optional, off by default: hide cookie banners (EasyList Cookie List), and hide sponsored posts and the right-column ads on Facebook. Switching them on or off doesn't reload the page.
 
 🗂 THE TRAY
-• Hidden ads are collected in a tray instead of vanishing: see where each one came from, and bring one back if a page breaks.
+• Hidden ads are collected in a tray instead of vanishing, named in plain words ("Ad leading to shop.example", "Ad frame from doubleclick.net", "Empty ad slot"). Bring one back if a page breaks: the page scrolls to it.
 • "Hide an element…": click (or tap) anything the lists missed. It stays hidden on that site, and "Undo" removes it.
 • Pause GoGoChay on any site with one switch. Open the tray in Chrome's side panel.
 
@@ -42,6 +43,13 @@ GoGoChay checks the address of the page you actually land on, even after a redir
 • Yellow note: the name contains characters outside a–z, and you are about to type a password or card number.
 The bar highlights the suspicious letters and states the name of the site you are really on.
 These warnings are automatic and based only on the characters of the address. They can be wrong: a warning does not prove a site is fraudulent, and no warning does not mean a site is safe. Keep your browser's own phishing protection on.
+
+🔗 LINKS CHECKED BEFORE YOU CLICK
+• On Facebook, Messenger, YouTube or any page, each link is checked where it really leads: Facebook, YouTube and Google redirect links are unwrapped first.
+• A link to a lookalike address gets a red outline and a note on hover, and a warning stops it before it opens ("Don't open" / "Open anyway").
+• Links that show one site but go to another (text "vietcombank.com.vn", real target elsewhere) are flagged too.
+• Choose how strict: Off, Basic (default), High, or Maximum, which also asks before any short link (bit.ly, t.co…), for less confident users.
+• GoGoChay never opens a link to test it: that would contact the scammer's server.
 
 🔒 PRIVACY
 • No network requests, no analytics, no remote code, no remote updates.
@@ -60,9 +68,10 @@ GoGoChay chặn quảng cáo, cho bạn xem nó đã ẩn những gì, và cản
 • Chặn request quảng cáo bằng EasyList, Liste FR (trang Pháp) và ABPVN (trang Việt). Việc chặn do chính trình duyệt làm, nên GoGoChay không bao giờ thấy dữ liệu duyệt web của bạn.
 • Ẩn banner, khối "Sponsored" và ô giữ chỗ quảng cáo rỗng ngay khi trang tải.
 • Chặn mạnh (tùy chọn, mặc định tắt): ẩn thêm các khung trông giống quảng cáo trên những trang chưa có danh sách nào nhắm tới. Tắt riêng được cho từng trang.
+• Cũng là tùy chọn, mặc định tắt: ẩn bảng hỏi cookie (EasyList Cookie List), ẩn bài được tài trợ và quảng cáo cột phải trên Facebook. Bật hay tắt đều không phải tải lại trang.
 
 🗂 KHAY QUẢNG CÁO
-• Quảng cáo bị ẩn được gom vào một khay chứ không biến mất: xem nguồn của từng cái, hiện lại nếu trang bị vỡ.
+• Quảng cáo bị ẩn được gom vào một khay chứ không biến mất, ghi bằng tên dễ hiểu ("Quảng cáo dẫn tới shop.example", "Khung quảng cáo từ doubleclick.net", "Ô quảng cáo trống"). Bấm "Xem lại" nếu trang bị vỡ, trang sẽ cuộn tới đúng chỗ.
 • "Ẩn thêm phần tử…": bấm (hoặc chạm) vào phần còn sót, nó sẽ được ẩn trên trang đó; bấm "Hoàn tác" để bỏ.
 • Tạm tắt GoGoChay trên một trang chỉ với một công tắc. Mở khay ở Side Panel của Chrome.
 
@@ -72,6 +81,13 @@ GoGoChay kiểm tra địa chỉ của trang bạn thực sự vào, kể cả s
 • Nhắc vàng: tên có ký tự ngoài a–z và bạn sắp nhập mật khẩu hoặc số thẻ.
 Thanh cảnh báo tô các chữ đáng ngờ và ghi rõ tên trang bạn đang truy cập.
 Cảnh báo được đưa ra tự động, chỉ dựa trên ký tự trong địa chỉ. Cảnh báo có thể sai: có cảnh báo không chứng minh trang đó lừa đảo, và không có cảnh báo cũng không có nghĩa là trang an toàn. Hãy giữ bật tính năng chống lừa đảo của trình duyệt.
+
+🔗 SOI LINK TRƯỚC KHI BẤM
+• Trên Facebook, Messenger, YouTube hay bất kỳ trang nào, mỗi link được soi theo đích thật của nó: link bọc của Facebook, YouTube, Google được bóc ra trước.
+• Link tới địa chỉ giả có viền đỏ, hiện ghi chú khi rê chuột, và bị chặn lại hỏi trước khi mở ("Không mở" / "Vẫn mở link").
+• Bắt cả link "nói một đằng, đi một nẻo" (chữ ghi "vietcombank.com.vn" nhưng dẫn sang trang khác).
+• Chọn mức: Tắt, Cơ bản (mặc định), Cao, hoặc Rất cao (hỏi lại cả trước mọi link rút gọn như bit.ly, t.co…), hợp cho bố mẹ, ông bà.
+• GoGoChay không bao giờ tự mở thử link, vì như vậy là báo cho kẻ gian biết.
 
 🔒 QUYỀN RIÊNG TƯ
 • Không request mạng, không thống kê, không chạy code từ xa, không cập nhật từ xa.
@@ -90,9 +106,10 @@ GoGoChay bloque les publicités, vous montre ce qu'il a masqué et vous avertit 
 • Bloque les requêtes publicitaires avec EasyList, Liste FR (sites français) et ABPVN (sites vietnamiens). C'est le navigateur qui bloque : GoGoChay ne voit jamais votre trafic.
 • Masque bannières, blocs « Sponsorisé » et emplacements publicitaires vides dès le chargement.
 • Blocage renforcé en option (désactivé par défaut) : masque aussi les blocs qui ressemblent à des pubs sur les sites qu'aucune liste ne couvre. Désactivable par site.
+• Également en option, désactivé par défaut : masquer les bandeaux cookies (EasyList Cookie List), les publications sponsorisées et les pubs de la colonne de droite sur Facebook. Les activer ou les désactiver ne recharge pas la page.
 
 🗂 LE PLATEAU
-• Les pubs masquées sont rangées dans un plateau au lieu de disparaître : voyez d'où vient chacune, réaffichez-en une si une page casse.
+• Les pubs masquées sont rangées dans un plateau au lieu de disparaître, avec des noms clairs (« Pub menant vers shop.example », « Cadre publicitaire de doubleclick.net », « Emplacement pub vide »). « Réafficher » si une page casse : la page défile jusqu'à l'élément.
 • « Masquer un élément… » : cliquez (ou touchez) ce que les listes ont manqué. Il reste masqué sur ce site ; « Annuler » le rétablit.
 • Mettez GoGoChay en pause sur un site d'un seul geste. Ouvrez le plateau dans le panneau latéral de Chrome.
 
@@ -102,6 +119,13 @@ GoGoChay vérifie l'adresse de la page où vous arrivez réellement, même aprè
 • Rappel jaune : le nom contient des caractères hors a–z et vous allez saisir un mot de passe ou un numéro de carte.
 La barre surligne les lettres suspectes et indique le site réellement consulté.
 Ces alertes sont automatiques et ne se fondent que sur les caractères de l'adresse. Elles peuvent se tromper : une alerte ne prouve pas qu'un site est frauduleux, et l'absence d'alerte ne garantit pas qu'un site est sûr. Gardez la protection anti-hameçonnage de votre navigateur activée.
+
+🔗 LIENS VÉRIFIÉS AVANT LE CLIC
+• Sur Facebook, Messenger, YouTube ou ailleurs, chaque lien est vérifié selon sa vraie destination : les liens de redirection Facebook, YouTube et Google sont d'abord déballés.
+• Un lien vers une fausse adresse est entouré de rouge, expliqué au survol et bloqué par un avertissement avant ouverture (« Ne pas ouvrir » / « Ouvrir quand même »).
+• Les liens qui affichent un site mais mènent ailleurs (texte « ameli.fr », destination différente) sont aussi signalés.
+• Choisissez le niveau : Désactivé, Standard (par défaut), Élevé, ou Maximum, qui demande aussi avant tout lien raccourci (bit.ly, t.co…), pour les moins à l'aise.
+• GoGoChay n'ouvre jamais un lien pour le tester : ce serait prévenir l'escroc.
 
 🔒 CONFIDENTIALITÉ
 • Aucune requête réseau, aucune statistique, aucun code distant, aucune mise à jour à distance.
@@ -116,7 +140,7 @@ Les noms de marques ne servent qu'à la comparaison ; GoGoChay n'est affilié à
 
 **Single purpose**
 ```
-GoGoChay makes web pages safer and cleaner to read: it blocks and hides ads, lists what it hid in a tray, and warns when the page's web address imitates another site.
+GoGoChay makes web pages safer and cleaner to read: it blocks and hides ads, lists what it hid in a tray, and warns when the page's web address, or a link on it, imitates another site.
 ```
 
 **Permission justifications**
@@ -124,10 +148,10 @@ GoGoChay makes web pages safer and cleaner to read: it blocks and hides ads, lis
 | Permission | Justification to paste |
 |---|---|
 | `declarativeNetRequest` | Blocks ad requests with static rule lists bundled in the extension (EasyList, Liste FR, ABPVN). The browser applies the rules; the extension does not read requests. Also used to pause blocking on sites the user chooses. |
-| `storage` | Stores the user's own settings locally: paused sites, elements the user chose to hide, interface language, aggressive mode, address-warning setting, trusted sites. |
+| `storage` | Stores the user's own settings locally: paused sites, elements the user chose to hide, interface language, aggressive mode, address-warning and link-check level, cookie-banner and Facebook options, trusted sites. |
 | `activeTab` | Shows how many requests were blocked on the tab where the user opened the tray. |
 | `sidePanel` | Lets the user open the tray in Chrome's side panel. |
-| Host permission (content script on all http/https pages) | Needed to hide ad elements on every page, list them in the tray, let the user hide leftover elements, and check the page's address for lookalike characters. Nothing is sent anywhere; the script only talks to the extension's own tray. |
+| Host permission (content script on all http/https pages) | Needed to hide ad elements on every page, list them in the tray, let the user hide leftover elements, and check the page's address and its links for lookalike characters. Nothing is sent anywhere; the script only talks to the extension's own tray. |
 
 **Remote code:** "No, I am not using remote code."
 

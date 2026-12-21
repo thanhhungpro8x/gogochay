@@ -1,4 +1,4 @@
-# addons.mozilla.org (AMO): submission kit (GoGoChay 1.0.0)
+# addons.mozilla.org (AMO): submission kit (GoGoChay 1.2.0)
 
 Developer Hub: https://addons.mozilla.org/developers/. Free.
 
@@ -28,9 +28,9 @@ Distribution: **On this site** (listed). Compatibility: tick **Firefox** and **F
 | Screenshots | `store/assets/out/en/*.png` (AMO shows them for every language) |
 
 ### Summary (≤ 250 characters)
-* **English:** `Blocks ads, keeps what it hid in a tray you can check, and warns you when a web address only pretends to be a site you know. Runs entirely on your device: no data collection, no network requests. Open source.`
-* **Tiếng Việt:** `Chặn quảng cáo, gom quảng cáo bị ẩn vào một khay để bạn xem lại, và cảnh báo khi địa chỉ trang chỉ giả làm một trang bạn quen. Chạy hoàn toàn trên máy: không thu thập dữ liệu, không request mạng. Mã nguồn mở.`
-* **Français :** `Bloque les pubs, range ce qu'il masque dans un plateau consultable et vous avertit quand une adresse imite un site connu. Tout reste sur votre appareil : aucune collecte, aucune requête réseau. Open source.`
+* **English:** `Blocks ads, keeps what it hid in a tray you can check, and warns you when a web address or a link only pretends to be a site you know. Runs entirely on your device: no data collection, no network requests. Open source.`
+* **Tiếng Việt:** `Chặn quảng cáo, gom quảng cáo bị ẩn vào một khay để bạn xem lại, và cảnh báo khi địa chỉ trang hay link chỉ giả làm một trang bạn quen. Chạy hoàn toàn trên máy: không thu thập dữ liệu, không request mạng. Mã nguồn mở.`
+* **Français :** `Bloque les pubs, range ce qu'il masque dans un plateau consultable et vous avertit quand une adresse ou un lien imite un site connu. Tout reste sur votre appareil : aucune collecte, aucune requête réseau. Open source.`
 
 ### Description
 Use the same three texts as in `chrome-web-store.md` ("Detailed description"), replacing "Chrome's side panel" with "the Firefox sidebar". AMO accepts Markdown, so the bullets can stay as they are.
