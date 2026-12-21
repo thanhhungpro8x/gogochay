@@ -142,28 +142,18 @@
   // ---- Facebook: posts marked as ads (opt-in, off by default) ---------------------
   // Detection lives in fb-sponsored.js; here we only mark and hide what it finds.
   const SPONSOR_ATTR = 'data-gogochay-sponsored';
-  const sponsorChecked = new WeakMap(); // post -> times checked (labels can render late)
-
   function scanSponsored() {
-    for (const post of document.querySelectorAll(self.GoGoChayFB.POSTS)) {
-      if (post.hasAttribute(SPONSOR_ATTR) || post.parentElement?.closest(`[${SPONSOR_ATTR}]`)) continue;
-      if (post.matches('div[role="article"]') && post.parentElement?.closest('[aria-posinset], div[role="article"]')) continue; // a comment
-      const tries = sponsorChecked.get(post) || 0;
-      if (tries >= 4) continue;
-      sponsorChecked.set(post, tries + 1);
-      if (!self.GoGoChayFB.isSponsored(post)) continue;
-      const name = self.GoGoChayFB.sponsorName(post);
-      post.setAttribute(SPONSOR_ATTR, name);
-    }
+    self.GoGoChayFB.scan(document, (post) => post.hasAttribute(SPONSOR_ATTR), (post, name) => post.setAttribute(SPONSOR_ATTR, name));
   }
 
   function startFacebookSponsored() {
     addSelectors([`[${SPONSOR_ATTR}]`]);
     let timer = null;
-    const schedule = () => { clearTimeout(timer); timer = setTimeout(scanSponsored, 400); };
+    const schedule = () => { if (!timer) timer = setTimeout(() => { timer = null; scanSponsored(); }, 300); }; // throttle: busy pages never stop changing
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanSponsored, { once: true });
     else scanSponsored();
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    // links get their real address late (e.g. the "Ad" link on hover): watch href too
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
   }
 
   // ---- aggressive mode (opt-in, off by default) -------------------------------
@@ -230,7 +220,7 @@
     aggressiveOn = true;
     addSelectors(AGGR_SELECTORS);
     let timer = null;
-    const schedule = () => { clearTimeout(timer); timer = setTimeout(scanLabels, 400); };
+    const schedule = () => { if (!timer) timer = setTimeout(() => { timer = null; scanLabels(); }, 400); }; // throttle: busy pages never stop changing
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanLabels, { once: true });
     else scanLabels();
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
@@ -453,7 +443,7 @@
     (document.head || document.documentElement).append(css);
 
     let timer = null;
-    const schedule = () => { clearTimeout(timer); timer = setTimeout(scanLinks, 500); };
+    const schedule = () => { if (!timer) timer = setTimeout(() => { timer = null; scanLinks(); }, 500); }; // throttle: busy pages never stop changing
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanLinks, { once: true });
     else scanLinks();
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });

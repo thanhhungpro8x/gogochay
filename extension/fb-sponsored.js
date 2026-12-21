@@ -72,7 +72,35 @@
 
 
   const POSTS = '[aria-posinset], [data-pagelet^="FeedUnit"], div[role="article"]';
-  const sponsorName = (post) => post.querySelector('h2, h3, h4, strong')?.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) || '';
+  const sponsorName = (post) => post.querySelector('h2, h3, h4, strong, [data-ad-rendering-role="profile_name"]')
+    ?.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) || '';
 
-  root.GoGoChayFB = { isSponsored, sponsorName, POSTS };
+  // The feed post a node belongs to (not a comment inside it).
+  function postOf(node) {
+    let post = node.closest(POSTS);
+    for (let up = post?.parentElement?.closest(POSTS); up; up = up.parentElement?.closest(POSTS)) post = up;
+    return post;
+  }
+
+  // Facebook first inserts an empty post, then fills it in over several seconds (and
+  // empties it again when it scrolls far away). So a post is checked again every time
+  // its content changes, not a fixed number of times.
+  const seen = new WeakMap(); // post -> size of its content when last checked
+  /** Finds ad posts under `root` that aren't marked yet; calls mark(post, sponsorName). */
+  function scan(root, isMarked, mark) {
+    // fast path: the "Why am I seeing this ad?" link
+    for (const a of root.querySelectorAll('a[href*="/ads/about"], a[href*="ad_preferences"]')) {
+      const post = postOf(a);
+      if (post && !isMarked(post)) mark(post, sponsorName(post));
+    }
+    for (const post of root.querySelectorAll(POSTS)) {
+      if (isMarked(post) || postOf(post) !== post) continue;
+      const size = post.textContent.length + post.querySelectorAll('a[href]').length * 1000;
+      if (seen.get(post) === size) continue;
+      seen.set(post, size);
+      if (size > 0 && isSponsored(post)) mark(post, sponsorName(post));
+    }
+  }
+
+  root.GoGoChayFB = { isSponsored, sponsorName, scan, POSTS };
 })(typeof self !== 'undefined' ? self : globalThis);

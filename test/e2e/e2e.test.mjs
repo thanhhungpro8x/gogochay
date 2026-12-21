@@ -293,6 +293,32 @@ ok(['post-adlink', 'post-scrambled', 'post-ad-label', 'post-fr', 'post-cta'].eve
   'Facebook: ads recognised ("Sponsored", scrambled, "Ad", "Publicité", "Learn more" button): ' + flagged.join(', '));
 ok(!['post-normal', 'post-word', 'post-share', 'post-comment'].some((id) => ids.includes(id)),
   'Facebook: normal posts stay (word in text, shared link, a comment saying "Ad")');
+// Like the real feed: the post appears empty, is filled in seconds later, and the page
+// never stops changing meanwhile (timestamps, videos). It must still be caught.
+const late = await fbp.evaluate(() => new Promise((resolve) => {
+  const feed = document.querySelector('[role="feed"]');
+  const marked = new Set();
+  const scan = () => self.GoGoChayFB.scan(document, (p) => marked.has(p), (p) => marked.add(p));
+  let timer = null;
+  new MutationObserver(() => { if (!timer) timer = setTimeout(() => { timer = null; scan(); }, 300); })
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+  const clock = document.createElement('span');
+  feed.append(clock);
+  const noise = setInterval(() => { clock.textContent = String(Date.now()); }, 50);
+  const post = document.createElement('div');
+  post.setAttribute('aria-posinset', '10');
+  post.id = 'post-late';
+  feed.append(post);
+  for (let i = 1; i <= 8; i++) setTimeout(() => post.append(document.createElement('div')), i * 200); // placeholders
+  setTimeout(() => {
+    post.innerHTML = '<div data-ad-rendering-role="profile_name"><a href="/metaglasses">Meta Glasses</a></div>'
+      + '<div><a href="#" id="late-ad">·</a> <span aria-label="Public">🌐</span></div>'
+      + '<div><span>Deux nouveaux modèles de lunettes IA viennent de rejoindre le chat, à partir de 259 euros.</span></div>';
+  }, 2200);
+  setTimeout(() => document.getElementById('late-ad').setAttribute('href', '/ads/about/?__cft__[0]=AZ'), 3200); // "on hover"
+  setTimeout(() => { clearInterval(noise); resolve([...marked].map((p) => p.id)); }, 4500);
+}));
+ok(late.includes('post-late'), 'Facebook: an ad filled in late, on a page that never stops changing, is still caught: ' + late.join(','));
 await fbp.close();
 await page.bringToFront();
 
