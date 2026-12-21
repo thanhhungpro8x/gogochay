@@ -69,6 +69,7 @@
         "lang.js",
         "domain-check.js",
         "link-check.js",
+        "fb-sponsored.js",
         "content.js"
       ],
       "run_at": "document_start",
