@@ -1,0 +1,2 @@
+body.locked { overflow: hidden; }
+#cookie-banner { position: fixed; inset: auto 0 0 0; height: 120px; background: #333; color: #fff; }

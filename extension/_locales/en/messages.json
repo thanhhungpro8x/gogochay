@@ -24,7 +24,7 @@
     "message": "Refresh"
   },
   "show": {
-    "message": "Show"
+    "message": "Bring back"
   },
   "hide": {
     "message": "Hide"
@@ -284,5 +284,159 @@
   },
   "w_tagline": {
     "message": "Ads tucked away. Fakes called out."
+  },
+  "linkTitle": {
+    "message": "⚠ Wait: this link may lead to a fake site"
+  },
+  "linkTitleBrand": {
+    "message": "⚠ Wait: this link may be imitating “$BRAND$”",
+    "placeholders": {
+      "brand": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkMismatch": {
+    "message": "The link shows “$SHOWN$” but actually goes to “$REAL$”.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "real": {
+        "content": "$2"
+      }
+    }
+  },
+  "linkRealAddress": {
+    "message": "This link actually goes to:"
+  },
+  "linkCancel": {
+    "message": "Don't open"
+  },
+  "linkOpen": {
+    "message": "Open anyway"
+  },
+  "linkHint": {
+    "message": "GoGoChay: suspicious link, it goes to $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "w_fake_links": {
+    "message": "Links are checked too, before you click: on Facebook, Messenger, YouTube or any page, a suspicious link gets a red outline, a note on hover, and a warning before it opens. This includes links that show one site but go to another (text “vietcombank.com.vn”, real target somewhere else). The strictness can be chosen in the tray (Off, Basic, High, Maximum)."
+  },
+  "linkLevel": {
+    "message": "Check links before opening:"
+  },
+  "linkLevelOff": {
+    "message": "Off"
+  },
+  "linkLevelBasic": {
+    "message": "Basic (recommended)"
+  },
+  "linkLevelHigh": {
+    "message": "High"
+  },
+  "linkLevelMax": {
+    "message": "Maximum (for parents, grandparents)"
+  },
+  "linkHint_off": {
+    "message": "Links aren't checked. The page address is still checked when it opens."
+  },
+  "linkHint_basic": {
+    "message": "Stops clicks on clearly fake addresses. A link whose text shows another site gets a yellow outline."
+  },
+  "linkHint_high": {
+    "message": "Also stops links that show one site but go to another, and addresses like paypal.com.xyz.top."
+  },
+  "linkHint_max": {
+    "message": "Also asks before opening any short link (bit.ly, t.co…) or an address with characters outside a–z."
+  },
+  "linkShortener": {
+    "message": "“$HOST$” is a short link: GoGoChay can’t see where it really leads without opening it.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSpecial": {
+    "message": "contains characters outside a–z. Make sure it is the site you expect."
+  },
+  "itemLink": {
+    "message": "Ad leading to $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemFrame": {
+    "message": "Ad frame from $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemImage": {
+    "message": "Ad image"
+  },
+  "itemText": {
+    "message": "Text ad"
+  },
+  "itemBannerTop": {
+    "message": "Top-of-page banner"
+  },
+  "itemBanner": {
+    "message": "Banner"
+  },
+  "itemTall": {
+    "message": "Side banner"
+  },
+  "itemBox": {
+    "message": "Ad box"
+  },
+  "itemEmpty": {
+    "message": "Empty ad slot"
+  },
+  "itemEmptyHint": {
+    "message": "the ad itself was already blocked, only its frame was left"
+  },
+  "itemCustom": {
+    "message": "Hidden by you"
+  },
+  "itemTech": {
+    "message": "Technical name (for bug reports): $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "cookies": {
+    "message": "Hide cookie banners (experimental)"
+  },
+  "cookiesHint": {
+    "message": "Hiding a banner doesn't refuse cookies: the site simply gets no answer. A few sites then won't let you continue; if so, untick this."
+  },
+  "fbSponsored": {
+    "message": "Hide sponsored posts on Facebook (experimental)"
+  },
+  "fbSponsoredHint": {
+    "message": "Facebook changes its page often, so some may slip through. Hidden posts are listed below."
+  },
+  "itemSponsored": {
+    "message": "Sponsored post from $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemSponsoredNoName": {
+    "message": "Sponsored post"
   }
 }

@@ -8,6 +8,8 @@
 // Output:
 //   extension/rules/<id>.json      one declarativeNetRequest ruleset per list (network blocking)
 //   extension/data/cosmetic.js     CSS selectors to hide, all lists merged
+//   extension/data/cookies.json    optional lists ("optional": true, e.g. cookie banners): their
+//                                  selectors, sent to a page only when the user turned them on
 //   extension/data/lists-info.json what was built from what (shown in the tray)
 //   extension/manifest.json        rule_resources kept in sync with the lists
 
@@ -53,13 +55,15 @@ for (const src of config.sources) {
   }
   const { rules, cosmetic, stats } = convertLists(parts.join('\n'));
   await writeFile(path.join(ext, 'rules', `${src.id}.json`), JSON.stringify(rules));
-  cosmetics.push(cosmetic);
+  if (src.optional) await writeFile(path.join(ext, 'data', `${src.id}.json`), JSON.stringify(mergeCosmetic([cosmetic])));
+  else cosmetics.push(cosmetic);
   info.lists.push({
     id: src.id,
     name: src.name,
     license: src.license,
     source: `https://github.com/${src.repo}`,
     commit: src.commit,
+    optional: !!src.optional,
     files,
     stats: { ...stats, genericSelectors: cosmetic.generic.length, sitesWithSpecificSelectors: Object.keys(cosmetic.specific).length },
   });
@@ -77,5 +81,5 @@ await writeFile(path.join(ext, 'data', 'lists-info.json'), JSON.stringify(info, 
 // keep manifest.json's rulesets in sync with the configured lists
 const manifestPath = path.join(ext, 'manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-manifest.declarative_net_request.rule_resources = config.sources.map((s) => ({ id: s.id, enabled: true, path: `rules/${s.id}.json` }));
+manifest.declarative_net_request.rule_resources = config.sources.map((s) => ({ id: s.id, enabled: !s.optional, path: `rules/${s.id}.json` }));
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');

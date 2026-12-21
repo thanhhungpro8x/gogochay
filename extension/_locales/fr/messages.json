@@ -24,7 +24,7 @@
     "message": "Actualiser"
   },
   "show": {
-    "message": "Afficher"
+    "message": "Réafficher"
   },
   "hide": {
     "message": "Masquer"
@@ -284,5 +284,159 @@
   },
   "w_tagline": {
     "message": "Les pubs ? Rangées. Les faux sites ? Démasqués."
+  },
+  "linkTitle": {
+    "message": "⚠ Attention : ce lien mène peut-être vers un faux site"
+  },
+  "linkTitleBrand": {
+    "message": "⚠ Attention : ce lien imite peut-être « $BRAND$ »",
+    "placeholders": {
+      "brand": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkMismatch": {
+    "message": "Le lien affiche « $SHOWN$ » mais mène en réalité vers « $REAL$ ».",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "real": {
+        "content": "$2"
+      }
+    }
+  },
+  "linkRealAddress": {
+    "message": "Ce lien mène réellement vers :"
+  },
+  "linkCancel": {
+    "message": "Ne pas ouvrir"
+  },
+  "linkOpen": {
+    "message": "Ouvrir quand même"
+  },
+  "linkHint": {
+    "message": "GoGoChay : lien suspect, il mène vers $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "w_fake_links": {
+    "message": "Les liens sont vérifiés aussi, avant le clic : sur Facebook, Messenger, YouTube ou n’importe quelle page, un lien suspect est entouré de rouge, expliqué au survol et bloqué par un avertissement avant ouverture. Y compris les liens qui affichent un site mais mènent ailleurs (texte « ameli.fr », destination réelle différente). Le niveau de vérification se règle dans le plateau (Désactivé, Standard, Élevé, Maximum)."
+  },
+  "linkLevel": {
+    "message": "Vérifier les liens avant ouverture :"
+  },
+  "linkLevelOff": {
+    "message": "Désactivé"
+  },
+  "linkLevelBasic": {
+    "message": "Standard (recommandé)"
+  },
+  "linkLevelHigh": {
+    "message": "Élevé"
+  },
+  "linkLevelMax": {
+    "message": "Maximum (pour parents, grands-parents)"
+  },
+  "linkHint_off": {
+    "message": "Les liens ne sont pas vérifiés. L’adresse de la page l’est toujours à l’ouverture."
+  },
+  "linkHint_basic": {
+    "message": "Bloque le clic sur les adresses manifestement fausses. Un lien dont le texte affiche un autre site est entouré de jaune."
+  },
+  "linkHint_high": {
+    "message": "Bloque aussi les liens qui affichent un site mais mènent ailleurs, et les adresses du type paypal.com.xyz.top."
+  },
+  "linkHint_max": {
+    "message": "Demande aussi avant d’ouvrir tout lien raccourci (bit.ly, t.co…) ou toute adresse avec des caractères hors a–z."
+  },
+  "linkShortener": {
+    "message": "« $HOST$ » est un lien raccourci : GoGoChay ne peut pas voir où il mène sans l’ouvrir.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSpecial": {
+    "message": "contient des caractères hors a–z. Vérifiez que c’est bien le site attendu."
+  },
+  "itemLink": {
+    "message": "Pub menant vers $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemFrame": {
+    "message": "Cadre publicitaire de $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemImage": {
+    "message": "Image publicitaire"
+  },
+  "itemText": {
+    "message": "Pub texte"
+  },
+  "itemBannerTop": {
+    "message": "Bannière en haut de page"
+  },
+  "itemBanner": {
+    "message": "Bannière"
+  },
+  "itemTall": {
+    "message": "Bannière verticale"
+  },
+  "itemBox": {
+    "message": "Encart publicitaire"
+  },
+  "itemEmpty": {
+    "message": "Emplacement pub vide"
+  },
+  "itemEmptyHint": {
+    "message": "la pub elle-même était déjà bloquée, il ne restait que son cadre"
+  },
+  "itemCustom": {
+    "message": "Masqué par vous"
+  },
+  "itemTech": {
+    "message": "Nom technique (pour signaler un problème) : $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "cookies": {
+    "message": "Masquer les bandeaux cookies (expérimental)"
+  },
+  "cookiesHint": {
+    "message": "Masquer un bandeau ne refuse pas les cookies : le site ne reçoit simplement pas de réponse. Quelques sites bloquent alors la suite ; dans ce cas, décochez cette option."
+  },
+  "fbSponsored": {
+    "message": "Masquer les publications sponsorisées sur Facebook (expérimental)"
+  },
+  "fbSponsoredHint": {
+    "message": "Facebook change souvent sa page, certaines peuvent passer. Les publications masquées sont listées ci-dessous."
+  },
+  "itemSponsored": {
+    "message": "Publication sponsorisée de $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemSponsoredNoName": {
+    "message": "Publication sponsorisée"
   }
 }

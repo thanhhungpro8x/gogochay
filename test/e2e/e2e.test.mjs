@@ -222,4 +222,77 @@ ok(!(await page.evaluate(() => !!window.adLoaded)), 'resumed: blocking back on')
 // real-world-ish performance: time to insert all generic rules
 const perf = await page.evaluate(() => document.getElementById('adtray-style')?.sheet.cssRules.length);
 console.log('css rule groups:', perf);
+// links checked before they are opened (Facebook-style redirect, text vs real target)
+const feed = await browser.newPage();
+await feed.goto(`http://social.test:${PORT}/links.html`, { waitUntil: 'load' });
+const mark = (id) => feed.evaluate((i) => document.getElementById(i).getAttribute('data-gogochay-link'), id);
+await until(async () => (await mark('fake')) === 'high', 'link marked');
+ok((await mark('fake')) === 'high', 'link to paypa1.com behind a Facebook redirect is marked red');
+ok((await mark('mismatch')) === 'warn', 'basic level: link showing "vietcombank.com.vn" but going elsewhere gets a yellow note');
+ok((await mark('wrapped-ok')) === null && (await mark('ok')) === null, 'normal links are left alone');
+await feed.click('#fake');
+await until(() => feed.evaluate(() => !!document.querySelector('adtray-warning')), 'link warning');
+ok(await feed.evaluate(() => !!document.querySelector('adtray-warning')), 'clicking a red link shows a warning first');
+ok(feed.url().includes('social.test'), 'the fake site was not opened');
+await feed.evaluate(() => document.querySelector('adtray-warning').remove());
+await Promise.all([feed.waitForNavigation({ waitUntil: 'load' }), feed.click('#ok')]);
+ok(feed.url().includes('news.test'), 'a normal link opens straight away');
+await feed.goBack({ waitUntil: 'load' });
+await sw.evaluate(() => chrome.storage.local.set({ linkLevel: 'high' }));
+await until(async () => (await mark('mismatch')) === 'high', 'level high applied');
+ok((await mark('mismatch')) === 'high', 'high level: the same link is red, without reloading the page');
+await sw.evaluate(() => chrome.storage.local.set({ linkLevel: 'off' }));
+await until(async () => (await mark('fake')) === null, 'level off applied');
+ok((await mark('fake')) === null, 'level "off": links are not marked');
+await sw.evaluate(() => chrome.storage.local.set({ linkLevel: 'basic', domainCheck: false }));
+await feed.goto(`http://social.test:${PORT}/links.html`, { waitUntil: 'load' });
+await new Promise((r) => setTimeout(r, 900));
+ok((await mark('fake')) === null, 'link checks follow the "fake address warnings" switch');
+await sw.evaluate(() => chrome.storage.local.remove(['domainCheck', 'linkLevel']));
+await feed.close();
+await page.bringToFront();
+
+// cookie banners: off by default, then hidden (and scrolling unlocked) when turned on
+const ck = await browser.newPage();
+await ck.goto(`http://news.test:${PORT}/cookies.html`, { waitUntil: 'load' });
+await new Promise((r) => setTimeout(r, 700));
+const bannerShown = () => ck.evaluate(() => getComputedStyle(document.getElementById('cookie-banner')).display !== 'none');
+ok(await bannerShown(), 'cookie banners are left alone by default');
+await sw.evaluate(() => chrome.storage.local.set({ cookies: true }));
+await ck.reload({ waitUntil: 'load' });
+await until(async () => !(await bannerShown()), 'cookie banner hidden');
+ok(!(await bannerShown()), 'cookie banner hidden when the option is on');
+await until(() => ck.evaluate(() => getComputedStyle(document.body).overflowY !== 'hidden'), 'scroll unlocked', 9000);
+ok(await ck.evaluate(() => getComputedStyle(document.body).overflowY !== 'hidden'), 'page can scroll again after hiding the banner');
+const enabledSets = await sw.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets());
+ok(enabledSets.includes('cookies'), 'cookie network rules switched on: ' + enabledSets.join(','));
+const ckTab = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
+const ckList = await sw.evaluate((id) => chrome.tabs.sendMessage(id, { type: 'adtray:list' }, { frameId: 0 }), ckTab);
+ok(!ckList.items.some((i) => i.ident.includes('cookie-banner')), 'cookie banners are not listed as ads in the tray');
+await sw.evaluate(() => chrome.storage.local.remove('cookies'));
+await new Promise((r) => setTimeout(r, 300));
+ok(!(await sw.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets())).includes('cookies'), 'cookie network rules off again');
+await ck.close();
+
+// Facebook sponsored posts: off by default; when on, only posts labelled as ads are hidden
+const fbp = await browser.newPage();
+await fbp.goto(`http://www.facebook.com:${PORT}/fb.html`, { waitUntil: 'load' });
+await new Promise((r) => setTimeout(r, 800));
+const hiddenPosts = () => fbp.evaluate(() => [...document.querySelectorAll('[aria-posinset]')].filter((p) => getComputedStyle(p).display === 'none').map((p) => p.id));
+ok((await hiddenPosts()).length === 0, 'Facebook: nothing hidden by default');
+await sw.evaluate(() => chrome.storage.local.set({ fbSponsored: true }));
+await fbp.reload({ waitUntil: 'load' });
+await until(async () => (await hiddenPosts()).length >= 5, 'sponsored hidden');
+const hp = await hiddenPosts();
+ok(['post-adlink', 'post-scrambled', 'post-ad-label', 'post-fr', 'post-cta'].every((id) => hp.includes(id)),
+  'Facebook: ads hidden ("Sponsored", scrambled, "Ad", "Publicité", "Learn more" button): ' + hp.join(','));
+ok(!['post-normal', 'post-word', 'post-share', 'post-comment'].some((id) => hp.includes(id)),
+  'Facebook: normal posts stay (word in text, shared link, a comment saying "Ad")');
+const fbTab = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
+const fbList = await sw.evaluate((id) => chrome.tabs.sendMessage(id, { type: 'adtray:list' }, { frameId: 0 }), fbTab);
+ok(fbList.items.some((i) => i.sponsor === 'Shop Giày Rẻ'), 'tray names the sponsor: ' + fbList.items.map((i) => i.sponsor).join(','));
+await sw.evaluate(() => chrome.storage.local.remove('fbSponsored'));
+await fbp.close();
+await page.bringToFront();
+
 await browser.close(); server.close();

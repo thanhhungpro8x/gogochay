@@ -44,24 +44,58 @@ function line(cls, text) {
   return d;
 }
 
-function renderItem(item) {
+// Plain-language name for a hidden element: what it is and where it comes from,
+// instead of its CSS class. The technical name stays available on hover.
+function friendly(item) {
+  const [w, h] = item.size ? item.size.split('×').map(Number) : [0, 0];
+  const shape = w && h ? (w >= 600 && h <= 320 ? (item.atTop ? 'itemBannerTop' : 'itemBanner') : h >= w * 1.6 ? 'itemTall' : 'itemBox') : null;
+  const source = item.sponsor != null ? null : item.linkHost ? t('itemLink', [item.linkHost]) : item.frameHost ? t('itemFrame', [item.frameHost]) : null;
+  const quote = item.imgAlt || item.text || '';
+  let title;
+  let empty = false;
+  if (item.sponsor != null) title = item.sponsor ? t('itemSponsored', [item.sponsor]) : t('itemSponsoredNoName');
+  else if (item.custom) title = t('itemCustom');
+  else if (source) title = source;
+  else if (item.hasImg || item.imgAlt) title = t('itemImage');
+  else if (shape) title = t(shape);
+  else if (quote) title = t('itemText');
+  else { title = t('itemEmpty'); empty = true; }
+  const sub = [item.size, source && shape ? t(shape) : '', empty ? t('itemEmptyHint') : ''].filter(Boolean).join(' · ');
+  return { title, sub, quote: quote.length > 90 ? quote.slice(0, 90) + '…' : quote, tech: `<${item.tag}>${item.ident ? ' ' + item.ident : ''}` };
+}
+
+// Identical rows (same name, size, text) are shown once with "×3".
+function groupItems(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const f = friendly(item);
+    const key = [f.title, f.sub, f.quote, item.shown].join('\u0000');
+    const g = groups.get(key);
+    if (g) { g.ids.push(item.id); if (!g.techs.includes(f.tech)) g.techs.push(f.tech); }
+    else groups.set(key, { ...f, ids: [item.id], techs: [f.tech], shown: item.shown });
+  }
+  return [...groups.values()];
+}
+
+function renderItem(g) {
   const li = document.createElement('li');
-  li.className = 'item' + (item.shown ? ' shown' : '');
+  li.className = 'item' + (g.shown ? ' shown' : '');
+  li.title = t('itemTech', [g.techs.join(', ')]);
 
   const meta = document.createElement('div');
   meta.className = 'meta';
-  const source = item.frameHost || item.linkHost;
-  meta.append(line('title', source || item.ident || `<${item.tag}>`));
-  const sub = [`<${item.tag}>`, item.size, source ? item.ident : ''].filter(Boolean).join(' · ');
-  meta.append(line('sub', sub));
-  const text = item.text || item.imgAlt;
-  if (text) meta.append(line('text', text));
+  const title = line('title', g.title);
+  if (g.ids.length > 1) { const n = document.createElement('span'); n.className = 'count'; n.textContent = ' ×' + g.ids.length; title.append(n); }
+  meta.append(title);
+  if (g.sub) meta.append(line('sub', g.sub));
+  if (g.quote) meta.append(line('text', '“' + g.quote + '”'));
 
   const btn = document.createElement('button');
-  btn.textContent = item.shown ? t('hide') : t('show');
-  if (!item.shown) btn.className = 'primary';
+  btn.textContent = g.shown ? t('hide') : t('show');
+  if (!g.shown) btn.className = 'primary';
   btn.addEventListener('click', async () => {
-    await send({ type: item.shown ? 'adtray:hide' : 'adtray:show', id: item.id });
+    // the first one is scrolled into view and outlined by the page
+    for (const id of [...g.ids].reverse()) await send({ type: g.shown ? 'adtray:hide' : 'adtray:show', id });
     refresh();
   });
 
@@ -119,6 +153,18 @@ async function refresh() {
 
   const { domainCheck = true, trustedHosts = [] } = await chrome.storage.local.get(['domainCheck', 'trustedHosts']);
   $('domainCheck').checked = domainCheck;
+  const { linkLevel = 'basic' } = await chrome.storage.local.get('linkLevel');
+  $('linkLevel').value = linkLevel;
+  $('linkLevelWrap').hidden = !domainCheck;
+  $('linkHint').hidden = !domainCheck;
+  $('linkHint').textContent = t('linkHint_' + linkLevel);
+  const { cookies = false, fbSponsored = false } = await chrome.storage.local.get(['cookies', 'fbSponsored']);
+  $('cookies').checked = cookies;
+  $('cookies').disabled = !enabled.checked;
+  const onFacebook = /(^|\.)facebook\.com$/.test(host);
+  $('fbWrap').hidden = $('fbHint').hidden = !onFacebook;
+  $('fbSponsored').checked = fbSponsored;
+  $('fbSponsored').disabled = !enabled.checked;
   const ds = $('domainStatus');
   const risky = res.domain && res.domain.risk !== 'none';
   ds.hidden = !domainCheck;
@@ -137,7 +183,7 @@ async function refresh() {
     $('empty').textContent = t('nothingHidden');
     $('empty').hidden = false;
   } else {
-    for (const item of res.items) list.append(renderItem(item));
+    for (const g of groupItems(res.items)) list.append(renderItem(g));
   }
 }
 
@@ -171,6 +217,19 @@ $('aggrSite').addEventListener('change', (e) => saveAggressive((a) => ({
 
 $('domainCheck').addEventListener('change', async (e) => {
   await chrome.storage.local.set({ domainCheck: e.target.checked });
+  refresh();
+});
+
+for (const key of ['cookies', 'fbSponsored']) {
+  $(key).addEventListener('change', async (e) => {
+    await chrome.storage.local.set({ [key]: e.target.checked });
+    await chrome.tabs.reload(tabId);
+    setTimeout(refresh, 900);
+  });
+}
+
+$('linkLevel').addEventListener('change', async (e) => {
+  await chrome.storage.local.set({ linkLevel: e.target.value }); // open pages pick it up at once
   refresh();
 });
 

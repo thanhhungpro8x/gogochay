@@ -1,54 +1,55 @@
 {
-  "generatedAt": "2026-11-25T23:50:37.651Z",
+  "generatedAt": "2026-12-21T01:55:55.625Z",
   "lists": [
     {
       "id": "easylist",
       "name": "EasyList",
       "license": "GPLv3 / CC BY-SA 3.0",
       "source": "https://github.com/easylist/easylist",
-      "commit": "9aac2b1feb3f47e22e2f173699c81c74534fb477",
+      "commit": "22eaa4d6ea555001f9468ae0c6c0e960de6dd96a",
+      "optional": false,
       "files": [
         {
           "file": "easylist/easylist_general_block.txt",
-          "sha256": "d48fc65c65f095e3f4b5855b15cc61347008d954c979c35976e647d3ad000411"
+          "sha256": "c261c225735950c06e80a71905a2b5fcf2381b8b6af05cfc82ec9df67bef2920"
         },
         {
           "file": "easylist/easylist_general_hide.txt",
-          "sha256": "265c42f7f8f93b50a27673a50f457f66c0bf68e3fb70728171270e1052339145"
+          "sha256": "2c61f95b23f9d91abaf98166a26a7a8f2c2296756b55cb3404a8e8c0ffb81ea6"
         },
         {
           "file": "easylist/easylist_adservers.txt",
-          "sha256": "0860e6404650fcb493186c86243ab70277a277e9e8ead52cebde7a97b63515d0"
+          "sha256": "09953176875fca0d54d020cff09f761052a391f3d98f42fe7e7ab18b217792c2"
         },
         {
           "file": "easylist/easylist_thirdparty.txt",
-          "sha256": "5ef728eceb06e94506bc6f4455e2db0ca938f3a61ea9f9e33090711797725d75"
+          "sha256": "1b464fab562891f94f2ecf495093f61a7e977506bb6beef79eefa05856c6a0a7"
         },
         {
           "file": "easylist/easylist_specific_block.txt",
-          "sha256": "e21debb2273a27278c1ed15f6cd0b6007efd34ee56d950b38daf66c1dfbeee74"
+          "sha256": "08a977799340bb6a772fcfd4fd76af6eed109988a0f4aa912f3b33a067ba8eee"
         },
         {
           "file": "easylist/easylist_specific_hide.txt",
-          "sha256": "8d4a0d11a21d0e044c8699ba13095d5125d52d997c9ee9ce9d08c9b341552e43"
+          "sha256": "2b008a8e231758db0daf8ecf5392bb00ea7ca81a25c40b2d1c71d08e273f4dc3"
         },
         {
           "file": "easylist/easylist_allowlist.txt",
-          "sha256": "2d1b55a19740fa573c56a370673db379444da1553579dfe12ca9777ef71ac75f"
+          "sha256": "b9d84c116b47cd35e5effcfe5ffb71cc9853b04f1ff10a6f73546deee1853f2f"
         },
         {
           "file": "easylist/easylist_allowlist_general_hide.txt",
-          "sha256": "9a562b47478f059b514e34d026dfe24b825cd041903944c2a188205f9e8f36f6"
+          "sha256": "353eec802ed0edea33e9230818afe166db90b0b962d0f03ba45f76251601586e"
         }
       ],
       "stats": {
-        "lines": 71961,
-        "network": 48313,
-        "cosmetic": 22757,
-        "skipped": 891,
-        "dnrRules": 2694,
-        "genericSelectors": 13636,
-        "sitesWithSpecificSelectors": 6630
+        "lines": 77316,
+        "network": 53580,
+        "cosmetic": 22838,
+        "skipped": 898,
+        "dnrRules": 2710,
+        "genericSelectors": 13631,
+        "sitesWithSpecificSelectors": 6668
       }
     },
     {
@@ -56,17 +57,18 @@
       "name": "Liste FR (French sites)",
       "license": "CC BY-SA 3.0",
       "source": "https://github.com/easylist/listefr",
-      "commit": "2919802d20c98f73139c6767ff7dede947c87faf",
+      "commit": "6adf4e75a261ba21f867409a5ecadde0fb6673e3",
+      "optional": false,
       "files": [
         {
           "file": "liste_fr.txt",
-          "sha256": "fba9e237a6cda4de55ab7cea3e8d843a32997d18c744fda11b5e275bffdb51f1"
+          "sha256": "fcb38f8219da8562de112b7bbbeda1dd150890143273188b5665f98772ec52af"
         }
       ],
       "stats": {
-        "lines": 14400,
-        "network": 10087,
-        "cosmetic": 3458,
+        "lines": 14575,
+        "network": 10260,
+        "cosmetic": 3460,
         "skipped": 855,
         "dnrRules": 3631,
         "genericSelectors": 1788,
@@ -78,21 +80,77 @@
       "name": "ABPVN (Vietnamese sites)",
       "license": "GPLv3",
       "source": "https://github.com/abpvn/abpvn",
-      "commit": "d8e5caa323905f869c266d9fd4bb0d809dc93fbe",
+      "commit": "a94f7b440e7e84cfa599ce1ca74f2f0b2d0d34d7",
+      "optional": false,
       "files": [
         {
           "file": "filter/abpvn.txt",
-          "sha256": "d42d896068a714e90eaf31608d3652c7e5e125dd23711de21d8f5b5eab7861ff"
+          "sha256": "695b56e94abb16c9e9d59dcfc6b12421449365f44ec3b86f85897037620f3a45"
         }
       ],
       "stats": {
-        "lines": 1100,
-        "network": 399,
-        "cosmetic": 681,
+        "lines": 1103,
+        "network": 394,
+        "cosmetic": 689,
         "skipped": 20,
-        "dnrRules": 303,
+        "dnrRules": 300,
         "genericSelectors": 24,
-        "sitesWithSpecificSelectors": 336
+        "sitesWithSpecificSelectors": 338
+      }
+    },
+    {
+      "id": "cookies",
+      "name": "EasyList Cookie List (cookie banners, optional)",
+      "license": "GPLv3 / CC BY-SA 3.0",
+      "source": "https://github.com/easylist/easylist",
+      "commit": "22eaa4d6ea555001f9468ae0c6c0e960de6dd96a",
+      "optional": true,
+      "files": [
+        {
+          "file": "easylist_cookie/easylist_cookie_general_block.txt",
+          "sha256": "2080d0b81ab78635b8b04fc1af541e78fb31968ece7155266ed75f501c191513"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_general_hide.txt",
+          "sha256": "14e26be2b1c3c00b159e316cbeb934f7321547606dec6c5fed982e135342f0cb"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_thirdparty.txt",
+          "sha256": "0f5d214f0fe964fafa9bbcacca2fb24cef8613d3aa43fc91bd97c3a8a5a53b8b"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_specific_block.txt",
+          "sha256": "3bd1f842607eb94f55793a83f86dcc73c5159064f6e8c273a131306fe9f10d77"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_specific_hide.txt",
+          "sha256": "ed4e0bfc5c13f23a227b5302516d724943d8f461cacf89179770ff47bea72695"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_international_specific_block.txt",
+          "sha256": "6a66b5875b8e616942ee10cab8117d7a5c2c813c8411e04d1350ac16ba3ea5e2"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_international_specific_hide.txt",
+          "sha256": "bd46cdf633023529cae68be0a6556ab8436c329da1d431b55652f1c0ef68cad5"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_allowlist.txt",
+          "sha256": "44de826d2642a01eae6f2bd8d7fea6f0c54e2bcdd85ecaa758ae6d67f4457639"
+        },
+        {
+          "file": "easylist_cookie/easylist_cookie_allowlist_general_hide.txt",
+          "sha256": "e86fe0e7508087aa43311f6a6e638759d3e710e8d13229c443fa7feeca21aeb8"
+        }
+      ],
+      "stats": {
+        "lines": 25410,
+        "network": 2108,
+        "cosmetic": 23194,
+        "skipped": 108,
+        "dnrRules": 1785,
+        "genericSelectors": 15273,
+        "sitesWithSpecificSelectors": 16766
       }
     }
   ]

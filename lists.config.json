@@ -6,7 +6,7 @@
       "homepage": "https://easylist.to",
       "license": "GPLv3 / CC BY-SA 3.0",
       "repo": "easylist/easylist",
-      "commit": "9aac2b1feb3f47e22e2f173699c81c74534fb477",
+      "commit": "22eaa4d6ea555001f9468ae0c6c0e960de6dd96a",
       "files": [
         "easylist/easylist_general_block.txt",
         "easylist/easylist_general_hide.txt",
@@ -24,8 +24,10 @@
       "homepage": "https://github.com/easylist/listefr",
       "license": "CC BY-SA 3.0",
       "repo": "easylist/listefr",
-      "commit": "2919802d20c98f73139c6767ff7dede947c87faf",
-      "files": ["liste_fr.txt"]
+      "commit": "6adf4e75a261ba21f867409a5ecadde0fb6673e3",
+      "files": [
+        "liste_fr.txt"
+      ]
     },
     {
       "id": "abpvn",
@@ -33,8 +35,30 @@
       "homepage": "https://abpvn.com",
       "license": "GPLv3",
       "repo": "abpvn/abpvn",
-      "commit": "d8e5caa323905f869c266d9fd4bb0d809dc93fbe",
-      "files": ["filter/abpvn.txt"]
+      "commit": "a94f7b440e7e84cfa599ce1ca74f2f0b2d0d34d7",
+      "files": [
+        "filter/abpvn.txt"
+      ]
+    },
+    {
+      "id": "cookies",
+      "name": "EasyList Cookie List (cookie banners, optional)",
+      "homepage": "https://easylist.to",
+      "license": "GPLv3 / CC BY-SA 3.0",
+      "repo": "easylist/easylist",
+      "commit": "22eaa4d6ea555001f9468ae0c6c0e960de6dd96a",
+      "optional": true,
+      "files": [
+        "easylist_cookie/easylist_cookie_general_block.txt",
+        "easylist_cookie/easylist_cookie_general_hide.txt",
+        "easylist_cookie/easylist_cookie_thirdparty.txt",
+        "easylist_cookie/easylist_cookie_specific_block.txt",
+        "easylist_cookie/easylist_cookie_specific_hide.txt",
+        "easylist_cookie/easylist_cookie_international_specific_block.txt",
+        "easylist_cookie/easylist_cookie_international_specific_hide.txt",
+        "easylist_cookie/easylist_cookie_allowlist.txt",
+        "easylist_cookie/easylist_cookie_allowlist_general_hide.txt"
+      ]
     }
   ]
 }

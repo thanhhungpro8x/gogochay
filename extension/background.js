@@ -2,6 +2,7 @@
 // Responsibilities (and nothing else):
 //   * show the number of blocked requests on the toolbar badge (computed by the browser)
 //   * turn the user's "paused sites" list into allow rules
+//   * switch the optional cookie-banner list on or off, and hand its selectors to a page
 // It makes no network requests and never reads page content.
 
 const PAUSE_PRIORITY = 100; // above every EasyList rule (max 3)
@@ -30,6 +31,30 @@ async function init() {
     await chrome.action.setBadgeBackgroundColor({ color: '#1b7f4a' });
   } catch { /* optional */ }
   await syncPausedSites();
+  await syncCookieList();
+}
+
+// ---- optional: cookie banners (off by default) --------------------------------
+// The network part is a static ruleset shipped disabled; the hiding part is a list of
+// selectors in data/cookies.json, read from the extension itself (never downloaded).
+async function syncCookieList() {
+  const { cookies = false } = await chrome.storage.local.get('cookies');
+  try {
+    await chrome.declarativeNetRequest.updateEnabledRulesets(cookies ? { enableRulesetIds: ['cookies'] } : { disableRulesetIds: ['cookies'] });
+  } catch { /* the hiding part still works */ }
+}
+
+let cookieData = null;
+async function cookieSelectors(host) {
+  cookieData ??= await fetch(chrome.runtime.getURL('data/cookies.json')).then((r) => r.json());
+  const chain = [host];
+  for (let parts = host.split('.').slice(1); parts.length >= 2; parts = parts.slice(1)) chain.push(parts.join('.'));
+  const on = (list) => chain.some((h) => list.includes(h));
+  if (on(cookieData.elemHide)) return [];
+  const set = new Set(on(cookieData.genericHide) ? [] : cookieData.generic);
+  for (const h of chain) for (const sel of cookieData.specific[h] || []) set.add(sel);
+  for (const h of chain) for (const sel of cookieData.exceptions[h] || []) set.delete(sel);
+  return [...set];
 }
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -40,11 +65,16 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 chrome.runtime.onStartup.addListener(init);
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.paused) syncPausedSites();
+  if (area === 'local' && changes.cookies) syncCookieList();
 });
 
 // The in-page warning asks for its strings in the chosen language. Only our own
 // content scripts can send this; only our own locale files are returned.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type === 'adtray:cookieSelectors' && sender.id === chrome.runtime.id) {
+    cookieSelectors(String(msg.host || '').toLowerCase()).then(reply, () => reply([]));
+    return true;
+  }
   if (msg?.type !== 'adtray:messages' || sender.id !== chrome.runtime.id) return false;
   if (!['en', 'vi', 'fr'].includes(msg.lang)) { reply(null); return false; }
   fetch(chrome.runtime.getURL(`_locales/${msg.lang}/messages.json`))

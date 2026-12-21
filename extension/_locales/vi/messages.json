@@ -24,7 +24,7 @@
     "message": "Làm mới"
   },
   "show": {
-    "message": "Hiện"
+    "message": "Xem lại"
   },
   "hide": {
     "message": "Ẩn"
@@ -284,5 +284,159 @@
   },
   "w_tagline": {
     "message": "Quảng cáo cất vào khay, tên giả lộ mặt."
+  },
+  "linkTitle": {
+    "message": "⚠ Khoan đã: link này có thể dẫn tới trang giả"
+  },
+  "linkTitleBrand": {
+    "message": "⚠ Khoan đã: link này có thể đang giả mạo “$BRAND$”",
+    "placeholders": {
+      "brand": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkMismatch": {
+    "message": "Link ghi là “$SHOWN$” nhưng thực ra dẫn tới “$REAL$”.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "real": {
+        "content": "$2"
+      }
+    }
+  },
+  "linkRealAddress": {
+    "message": "Link này thực sự dẫn tới:"
+  },
+  "linkCancel": {
+    "message": "Không mở"
+  },
+  "linkOpen": {
+    "message": "Vẫn mở link"
+  },
+  "linkHint": {
+    "message": "GoGoChay: link đáng ngờ, dẫn tới $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "w_fake_links": {
+    "message": "Link cũng được soi trước khi bạn bấm: trên Facebook, Messenger, YouTube hay bất kỳ trang nào, link đáng ngờ sẽ có viền đỏ, hiện ghi chú khi rê chuột, và hỏi lại trước khi mở. Kể cả link “nói một đằng, đi một nẻo” (chữ ghi “vietcombank.com.vn” nhưng thật ra dẫn sang trang khác). Mức độ chặt có thể chọn trong khay (Tắt, Cơ bản, Cao, Rất cao)."
+  },
+  "linkLevel": {
+    "message": "Soi link trước khi mở:"
+  },
+  "linkLevelOff": {
+    "message": "Tắt"
+  },
+  "linkLevelBasic": {
+    "message": "Cơ bản (khuyên dùng)"
+  },
+  "linkLevelHigh": {
+    "message": "Cao"
+  },
+  "linkLevelMax": {
+    "message": "Rất cao (cho bố mẹ, ông bà)"
+  },
+  "linkHint_off": {
+    "message": "Không soi link. Địa chỉ trang vẫn được kiểm tra khi trang mở ra."
+  },
+  "linkHint_basic": {
+    "message": "Chặn khi bấm vào địa chỉ giả rõ ràng. Link có chữ ghi trang khác với đích thật được viền vàng."
+  },
+  "linkHint_high": {
+    "message": "Chặn thêm link “nói một đằng, đi một nẻo” và địa chỉ kiểu paypal.com.xyz.top."
+  },
+  "linkHint_max": {
+    "message": "Hỏi lại trước khi mở mọi link rút gọn (bit.ly, t.co…) và mọi địa chỉ có ký tự ngoài a–z."
+  },
+  "linkShortener": {
+    "message": "“$HOST$” là link rút gọn: GoGoChay không biết nó thật sự dẫn đi đâu nếu chưa mở.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "linkSpecial": {
+    "message": "có ký tự ngoài a–z. Hãy chắc đây đúng là trang bạn muốn vào."
+  },
+  "itemLink": {
+    "message": "Quảng cáo dẫn tới $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemFrame": {
+    "message": "Khung quảng cáo từ $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemImage": {
+    "message": "Ảnh quảng cáo"
+  },
+  "itemText": {
+    "message": "Quảng cáo dạng chữ"
+  },
+  "itemBannerTop": {
+    "message": "Banner đầu trang"
+  },
+  "itemBanner": {
+    "message": "Banner ngang"
+  },
+  "itemTall": {
+    "message": "Banner dọc"
+  },
+  "itemBox": {
+    "message": "Ô quảng cáo"
+  },
+  "itemEmpty": {
+    "message": "Ô quảng cáo trống"
+  },
+  "itemEmptyHint": {
+    "message": "quảng cáo đã bị chặn từ trước, chỉ còn lại khung"
+  },
+  "itemCustom": {
+    "message": "Bạn đã tự ẩn"
+  },
+  "itemTech": {
+    "message": "Tên kỹ thuật (để báo lỗi): $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "cookies": {
+    "message": "Ẩn bảng hỏi cookie (thử nghiệm)"
+  },
+  "cookiesHint": {
+    "message": "Ẩn bảng hỏi không có nghĩa là từ chối cookie, trang chỉ không nhận được câu trả lời. Vài trang sẽ không cho xem tiếp; khi đó hãy bỏ tick ô này."
+  },
+  "fbSponsored": {
+    "message": "Ẩn bài được tài trợ trên Facebook (thử nghiệm)"
+  },
+  "fbSponsoredHint": {
+    "message": "Facebook hay đổi giao diện nên đôi khi vẫn lọt. Các bài bị ẩn hiện trong danh sách bên dưới."
+  },
+  "itemSponsored": {
+    "message": "Bài được tài trợ của $X$",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemSponsoredNoName": {
+    "message": "Bài được tài trợ"
   }
 }

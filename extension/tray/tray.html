@@ -44,6 +44,19 @@
     <label class="opt sub" id="aggrSiteWrap" hidden><input type="checkbox" id="aggrSite"> <span data-i18n="aggressiveHere"></span></label>
     <p class="muted hint" data-i18n="aggressiveHint"></p>
     <label class="opt"><input type="checkbox" id="domainCheck"> <span data-i18n="domainCheck"></span></label>
+    <label class="opt sub" id="linkLevelWrap"><span data-i18n="linkLevel"></span>
+      <select id="linkLevel">
+        <option value="off" data-i18n="linkLevelOff"></option>
+        <option value="basic" data-i18n="linkLevelBasic"></option>
+        <option value="high" data-i18n="linkLevelHigh"></option>
+        <option value="max" data-i18n="linkLevelMax"></option>
+      </select>
+    </label>
+    <p class="muted hint" id="linkHint"></p>
+    <label class="opt"><input type="checkbox" id="cookies"> <span data-i18n="cookies"></span></label>
+    <p class="muted hint" data-i18n="cookiesHint"></p>
+    <label class="opt" id="fbWrap" hidden><input type="checkbox" id="fbSponsored"> <span data-i18n="fbSponsored"></span></label>
+    <p class="muted hint" id="fbHint" data-i18n="fbSponsoredHint" hidden></p>
   </section>
 
   <ul id="list" class="list"></ul>

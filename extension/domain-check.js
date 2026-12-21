@@ -193,6 +193,12 @@
     return result;
   }
 
-  const api = { check, toUnicode, decodePunycode, skeleton };
+  /** "www.vietcombank.com.vn" → "vietcombank.com.vn" (punycode or Unicode in, Unicode out) */
+  function registrableDomain(hostname) {
+    const labels = toUnicode(hostname.toLowerCase().replace(/\.$/, '')).split('.');
+    return labels.length < 2 ? labels.join('.') : registrable(labels).domain;
+  }
+
+  const api = { check, toUnicode, decodePunycode, skeleton, registrableDomain };
   root.AdTrayDomain = api;
 })(typeof self !== 'undefined' ? self : globalThis);

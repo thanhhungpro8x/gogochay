@@ -18,11 +18,14 @@
 | **Blocks ad requests** | ~6,600 rules from **EasyList** (international), **Liste FR** (French sites) and **ABPVN** (Vietnamese sites), e.g. Google Ads, Taboola, Outbrain, Teads. The browser itself does the blocking; GoGoChay never sees your traffic. |
 | **Hides ad boxes** | ~15,000 general rules + rules for ~8,000 specific sites hide banners, sponsored blocks and empty ad placeholders, without a flash on page load. |
 | **Aggressive blocking** *(off by default)* | Also hides boxes that *look* like ads on sites no list covers: ad-slot IDs, and empty boxes labelled "Advertisement", "Publicité" or "Quảng cáo", even when the label is drawn with CSS. Can be switched off for one site. |
+| **Cookie banners** *(off by default, new in 1.2)* | Hides cookie-consent banners with the **EasyList Cookie List**, and unlocks scrolling when a banner had frozen the page. Hiding a banner is not refusing cookies: the site just gets no answer, and a few sites won't let you continue. Not listed in the tray (they aren't ads). |
+| **Facebook sponsored posts** *(off by default, new in 1.2)* | On facebook.com, hides feed posts labelled as ads ("Ad", "Sponsored", "Publicité", "Quảng cáo", "Được tài trợ"… in ~25 languages), or carrying an ad button such as "Learn more" / "Shop now" on a link that leaves Facebook. GoGoChay looks only at what Facebook must keep readable (the "Why am I seeing this ad?" link and the label as a screen reader or a person sees it), so the scrambled label tricks don't fool it, and only at the post header, so a comment saying "Ad" doesn't count. The globe ("Public") icon is not used: normal public posts have it too. Facebook changes its page often: the worst case is that some sponsored posts show again. Hidden posts appear in the tray as "Sponsored post from …". |
+| **YouTube** | Ad slots in the home grid, the top banner, promoted results, side-column ads and shopping shelves are hidden by EasyList (desktop and m.youtube.com). Ads *inside* videos are not blocked: YouTube changes how it inserts them every few weeks, and a promise GoGoChay can't keep would hurt the trust its warnings rely on. |
 
 ### 🗂 The tray
 | | |
 |---|---|
-| **See what was hidden** | The toolbar popup, or Chrome's side panel or Firefox's sidebar, lists every ad hidden on the page: where it comes from, its size and its text. |
+| **See what was hidden** | The toolbar popup, or Chrome's side panel or Firefox's sidebar, lists every ad hidden on the page in plain words ("Ad leading to shop.example", "Ad frame from doubleclick.net", "Empty ad slot"), with its size and text. Identical ones are grouped (×3); the technical name shows on hover, for bug reports. |
 | **Show / hide again** | Bring back one ad (or all) if hiding it broke the page. The page scrolls to it and outlines it. |
 | **Hide an element…** | Something slipped through? Click (or tap, on a phone) the element to hide it on that site from now on. ↑ selects the bigger box, Undo removes your rules. |
 | **Pause on this site** | One switch turns GoGoChay off for a site you want to support or that misbehaves. |
@@ -38,6 +41,17 @@ Checks the address of the page you **actually land on**, after any redirects (fo
 | *(nothing)* | plain a–z names, or sites you marked "I know this site" | `vietcombank.com.vn`, `bfmtv.com` |
 
 The bar highlights the fake letters and states the name of the site you are actually on, with **Leave this site** and **I know this site** buttons. Pages can't read or click it (closed shadow DOM).
+
+**Links are checked before you click** *(new in 1.1)*. On any page (Facebook, Messenger, YouTube, webmail…) each link is checked where it *really* leads: redirect wrappers such as `l.facebook.com/l.php?u=…`, `youtube.com/redirect?q=…` and `google.com/url?q=…` are unwrapped first. A suspicious link gets a red (or dashed yellow) outline and a note on hover; clicking a red one shows the warning bar with **Don't open** / **Open anyway** before anything is loaded. It also catches links that **show one site but go to another**: text `vietcombank.com.vn`, real target `vietcombank-xacminh.top`. Short links (`t.co`, `bit.ly`…) can't be resolved offline, so their text is not compared. Nothing is sent anywhere ([source](extension/link-check.js)). The tray lets you choose how strict it is:
+
+| Level | What it does |
+|---|---|
+| Off | links aren't checked (the page address is still checked when it opens) |
+| **Basic** *(default)* | clearly fake addresses: red outline + stopped on click. Text showing another site: yellow note only (newsletters often use tracking links) |
+| High | also stops links whose text shows another site, and `paypal.com.xyz.top`-style addresses |
+| Maximum | also asks before any short link (`bit.ly`, `t.co`…) or an address with characters outside a–z. Meant for less confident users (parents, grandparents) |
+
+GoGoChay never opens a link to find out where it ends: that would contact the scammer's server (and tell them the message was read), could trigger one-click actions, and scam servers show a clean page to bots anyway. Redirects are covered by the second layer: the address warning on the page you actually land on.
 
 After install, GoGoChay opens a short **features page** (also reachable from the tray's "Features" link):
 
@@ -61,7 +75,7 @@ Ad blockers see every page you visit, so you have to trust them. GoGoChay is bui
 | No network requests, ever. No telemetry, no analytics, no remote list updates. | CSP `connect-src 'self'` in `manifest.json`; `scripts/verify.mjs` fails the build on `fetch`/XHR/WebSocket/beacon |
 | No remote or dynamic code (`eval`, remote scripts, `import()`). | CSP `script-src 'self'` + `verify.mjs` |
 | No access to cookies, history, downloads, or request contents. | `permissions` in `manifest.json`, allow-listed in `verify.mjs` |
-| Doesn't store which pages you visit. The only things stored are what *you* set: paused sites, elements you hid, tray language, aggressive-mode setting, address-warning setting and the addresses you marked as trusted. | `chrome.storage.local` keys `paused`, `custom`, `lang`, `aggressive`, `domainCheck`, `trustedHosts`, nothing else |
+| Doesn't store which pages you visit. The only things stored are what *you* set: paused sites, elements you hid, tray language, aggressive-mode setting, address-warning setting and the addresses you marked as trusted. | `chrome.storage.local` keys `paused`, `custom`, `lang`, `aggressive`, `domainCheck`, `linkLevel`, `cookies`, `fbSponsored`, `trustedHosts`, nothing else |
 | No hidden list changes. The filter data comes from each list's GitHub repo at a pinned commit, and CI rebuilds it and fails if the committed files differ. | `lists.config.json`, `.github/workflows/build.yml` |
 
 ### Permissions, explained
@@ -172,6 +186,8 @@ Everything needed for the stores is in [`store/`](store/): listing texts in Engl
 * Chặn request quảng cáo bằng khoảng 6.600 luật từ **EasyList** (quốc tế), **Liste FR** (trang Pháp) và **ABPVN** (trang Việt), ví dụ Google Ads, Taboola, Teads. Việc chặn do chính trình duyệt làm.
 * Ẩn khung quảng cáo, banner, khối "Sponsored" và ô giữ chỗ rỗng ngay khi trang tải, không bị nháy.
 * **Chặn mạnh** (mặc định tắt): ẩn thêm các khung *trông giống* quảng cáo trên những trang chưa có danh sách nào nhắm tới, ví dụ khung rỗng có nhãn "Quảng cáo", "Publicité", "Advertisement". Tắt riêng được cho từng trang.
+* **Ẩn bảng hỏi cookie** (mặc định tắt, mới ở bản 1.2): dùng danh sách EasyList Cookie, và mở lại thanh cuộn nếu bảng hỏi đã khóa trang. Ẩn bảng hỏi không có nghĩa là từ chối cookie; vài trang sẽ không cho xem tiếp.
+* **Ẩn bài được tài trợ trên Facebook** (mặc định tắt, mới ở bản 1.2): chỉ dựa vào những gì Facebook buộc phải để đọc được (link "Tại sao tôi thấy quảng cáo này?", nhãn đọc được bằng mắt hoặc trình đọc màn hình), nên mẹo xé nhỏ chữ "Được tài trợ" không qua mặt được. Facebook đổi giao diện thì cùng lắm bài tài trợ hiện lại.
 
 **🗂 Khay quảng cáo**
 * Xem danh sách quảng cáo đã bị ẩn trên trang (nguồn, kích thước, nội dung), trong popup, Side Panel của Chrome hoặc sidebar của Firefox.
@@ -185,6 +201,7 @@ Kiểm tra địa chỉ của trang bạn **thực sự vào**, sau mọi lần 
 * 🔴 **Thanh đỏ**, gần như chắc chắn là giả: tên trộn nhiều bảng chữ cái (`pаypal.com` với chữ "а" Kirin), dùng chữ hiếm chỉ để trông giống a–z (`ɑpple-support.com`), hoặc nhái khoảng 100 trang quen (ngân hàng, PayPal, Google, Ameli, Vietcombank…), ví dụ `paypa1.com`, `vietcómbank.com`.
 * 🟡 **Nhắc vàng**, kiểm tra trước khi đăng nhập: tên có ký tự ngoài a–z (thường là dấu, có thể hợp lệ). GoGoChay chỉ nhắc khi bạn **bấm vào ô mật khẩu hoặc số thẻ**. Kiểu `paypal.com.secure-login.xyz` cũng bị nhắc vàng.
 * Thanh cảnh báo tô các chữ giả và ghi rõ **"Tên trang bạn đang truy cập là: …"**, kèm hai nút *Rời khỏi trang này* và *Tôi biết trang này*.
+* 🔗 **Soi link trước khi bấm** (mới ở bản 1.1): trên Facebook, Messenger, YouTube hay bất kỳ trang nào, link dẫn tới địa chỉ giả có viền đỏ, hiện ghi chú khi rê chuột, và hỏi lại (*Không mở* / *Vẫn mở link*) trước khi mở. Bắt cả link "nói một đằng, đi một nẻo": chữ ghi `vietcombank.com.vn` nhưng thật ra dẫn sang trang khác. Link bọc kiểu `l.facebook.com/l.php?u=…` được bóc ra để soi địa chỉ thật.
 * ⚖️ **Lưu ý:** cảnh báo được đưa ra **tự động**, chỉ dựa trên ký tự trong địa chỉ và mức độ giống tên các trang quen, không xét nội dung trang. Cảnh báo **có thể sai**: có cảnh báo không chứng minh trang đó lừa đảo, và **không có cảnh báo cũng không có nghĩa là trang an toàn**. Tên các thương hiệu chỉ dùng để so sánh; GoGoChay không liên kết với các thương hiệu đó.
 
 **🔒 Riêng tư và minh bạch**
@@ -203,8 +220,10 @@ Kiểm tra địa chỉ của trang bạn **thực sự vào**, sau mọi lần 
 **GoGoChay** est une extension open source pour Chrome, Firefox (ordinateur et Android) et Safari, qui fait deux choses : **bloquer les publicités** et **avertir des adresses de sites usurpées**. Elle ne collecte aucune donnée et ne fait aucune requête réseau.
 
 * 🚫 **Blocage des pubs** : EasyList, Liste FR et ABPVN, masquage des emplacements publicitaires, et **blocage renforcé** optionnel (blocs vides marqués « Publicité »).
+* 🍪 **Bandeaux cookies** et 📣 **publications sponsorisées Facebook** (optionnels, nouveaux en 1.2) : masqués à la demande, depuis le plateau.
 * 🗂 **Plateau** : la liste des pubs masquées sur la page, à réafficher au besoin. **Masquer un élément…** à la souris ou au doigt, pause par site, interface en français, anglais et vietnamien.
 * 🛡 **Fausses adresses** : 🔴 barre rouge pour les noms qui mélangent les alphabets, utilisent des lettres trompeuses ou imitent un site connu (`pаypal.com`, `paypa1.com`, `ameIi.fr`). 🟡 Rappel jaune avant de saisir un mot de passe sur une adresse contenant des caractères hors a–z. Le site réellement consulté est toujours indiqué.
+* 🔗 **Liens vérifiés avant le clic** (nouveau en 1.1) : sur Facebook, Messenger, YouTube ou ailleurs, un lien vers une fausse adresse est entouré de rouge, expliqué au survol et bloqué par un avertissement (*Ne pas ouvrir* / *Ouvrir quand même*). Repère aussi les liens qui affichent un site mais mènent ailleurs (texte `ameli.fr`, destination différente).
 * 🔒 **Confidentialité** : aucune donnée envoyée, permissions minimales, listes reproductibles.
 * ⚖️ **Avertissement** : les alertes sont automatiques et fondées sur les caractères de l’adresse. Elles peuvent se tromper : une alerte ne prouve pas qu’un site est frauduleux, et l’absence d’alerte ne garantit pas qu’un site est sûr. GoGoChay n’est affilié à aucune des marques citées.
 

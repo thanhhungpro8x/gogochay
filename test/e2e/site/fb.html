@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Feed test</title></head><body>
+<div role="feed">
+  <div aria-posinset="1" id="post-normal"><h4>Nguyễn Văn A</h4><a href="/nguyenvana">2 giờ</a> · <span aria-label="Public">🌐</span><p>Hôm nay trời đẹp quá.</p></div>
+  <div aria-posinset="2" id="post-adlink"><h4>Shop Giày Rẻ</h4><a href="/ads/about/?entry_product=ad_preferences">·</a><p>Giảm giá 90% hôm nay!</p></div>
+  <div aria-posinset="3" id="post-scrambled"><h4>Vay Nhanh 24h</h4>
+    <span id="lbl"><span>Spon</span><span style="display:none">xq</span><span>sored</span></span>
+    <a href="#" aria-labelledby="lbl">&nbsp;</a><p>Vay tiền không cần thế chấp.</p></div>
+  <div aria-posinset="4" id="post-word"><h4>Bạn B</h4><p>Bài này nói về chữ Sponsored trong một câu dài, không phải nhãn quảng cáo.</p></div>
+  <!-- 2026 layout: the label is just "Ad" (here split into pieces), next to the globe -->
+  <div aria-posinset="5" id="post-ad-label"><h4>Angiolo Frasconi</h4>
+    <div><span><span>A</span><span style="position:absolute;left:-9999px;display:none">x</span><span>d</span></span> · <span aria-label="Public">🌐</span></div>
+    <div><span>From Florence to Paris. From January 16th to 18th, we'll be at Who's Next Paris, one of Europe's leading fashion trade shows.</span></div></div>
+  <!-- French interface, label "Publicité" -->
+  <div aria-posinset="6" id="post-fr"><h4>Boutique Lyon</h4><span>Publicité</span>
+    <div><span>Les soldes commencent demain dans toutes nos boutiques, venez découvrir la nouvelle collection d'hiver !</span></div></div>
+  <!-- no label found, but an ad button on a link card that leaves Facebook -->
+  <div aria-posinset="7" id="post-cta"><h4>Who's Next</h4>
+    <a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fangiolofrasconi.com%2F"><div>ANGIOLOFRASCONI.COM</div><div>Who's Next - Paris</div><div role="button"><span>Learn more</span></div></a></div>
+  <!-- a normal shared link: card, but no ad button -->
+  <div aria-posinset="8" id="post-share"><h4>Bạn C</h4>
+    <a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fvnexpress.net%2F"><div>VNEXPRESS.NET</div><div>Tin mới nhất</div></a></div>
+  <!-- a comment that just says "Ad" must not hide the post -->
+  <div aria-posinset="9" id="post-comment"><h4>Bạn D</h4><span>3 giờ</span>
+    <div><span>Một bài viết bình thường khá dài để làm thân bài, kể chuyện cuối tuần đi chơi với gia đình ở Versailles.</span></div>
+    <div role="article"><a href="/e">Bạn E</a><span>Ad</span></div></div>
+</div>
+</body></html>

@@ -5,3 +5,6 @@ safari/
 .DS_Store
 chrome/
 extension/_metadata/
+# keys and packages made by "Pack extension": never commit them
+*.pem
+*.crx

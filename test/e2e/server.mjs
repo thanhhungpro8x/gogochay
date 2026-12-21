@@ -13,7 +13,7 @@ export function start() {
       try {
         let body = await readFile(new URL('./site/' + name, import.meta.url));
         if (name.endsWith('.html')) body = body.toString().replaceAll('__PORT__', String(server.address().port));
-        res.writeHead(200, { 'content-type': name.endsWith('.js') ? 'text/javascript' : 'text/html' });
+        res.writeHead(200, { 'content-type': name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : 'text/html' });
         res.end(body);
       } catch {
         res.writeHead(404);
