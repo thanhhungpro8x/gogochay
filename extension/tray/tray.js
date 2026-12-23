@@ -159,7 +159,8 @@ async function refresh() {
   $('linkLevelWrap').hidden = !domainCheck;
   $('linkHint').hidden = !domainCheck;
   $('linkHint').textContent = t('linkHint_' + linkLevel);
-  const { cookies = false, fbSponsored = false } = await chrome.storage.local.get(['cookies', 'fbSponsored']);
+  const { cookies = false, fbSponsored = false, clickfixGuard = true } = await chrome.storage.local.get(['cookies', 'fbSponsored', 'clickfixGuard']);
+  $('clickfixGuard').checked = clickfixGuard;
   $('cookies').checked = cookies;
   $('cookies').disabled = !enabled.checked;
   const onFacebook = /(^|\.)facebook\.com$/.test(host);
@@ -233,7 +234,7 @@ $('domainCheck').addEventListener('change', async (e) => {
 });
 
 // applied by the open page straight away: no reload (on Facebook it would lose your place)
-for (const key of ['cookies', 'fbSponsored']) {
+for (const key of ['cookies', 'fbSponsored', 'clickfixGuard']) {
   $(key).addEventListener('change', async (e) => {
     await chrome.storage.local.set({ [key]: e.target.checked });
     setTimeout(refresh, 700);

@@ -88,6 +88,14 @@ ok(!hits.some(h => h.startsWith('ib.adnxs.com') || h.includes('adsbygoogle')), '
 const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
 const list = await sw.evaluate(id => chrome.tabs.sendMessage(id, { type: 'adtray:list' }, { frameId: 0 }), tabId);
 ok(['#AdBox2', '.ad-slot', '.adsbygoogle'].every((k) => list.items.some((i) => i.ident.includes(k))), 'tray lists the hidden ads: ' + JSON.stringify(list.items.map(i => i.ident + '|' + (i.linkHost||i.frameHost))));
+ok(await page.evaluate(() => getComputedStyle(document.getElementById('teads-box')).display === 'none'), 'empty Teads "Publicité" box hidden by default (seen on bfmtv.com)');
+{
+  const hidden = await page.evaluate(() => Object.fromEntries(['lemonde-slot', 'marmiton-slot', 'banner-abc123-xyz789', 'banner-editorial'].map((id) => [id, getComputedStyle(document.getElementById(id)).display === 'none'])));
+  ok(hidden['lemonde-slot'], 'Le Monde "la suite après cette publicité" band hidden');
+  ok(hidden['marmiton-slot'], 'Marmiton empty ad band hidden');
+  ok(hidden['banner-abc123-xyz789'], 'Admicro banner hidden (tuoitre.vn)');
+  ok(!hidden['banner-editorial'], 'a site\'s own banner- box without an ad link stays visible');
+}
 const scriptItem = list.items.find((i) => i.ident.includes('scriptslot'));
 ok(scriptItem && !scriptItem.text.includes('appSettings'), 'the tray never quotes the code of a <script> hidden with an ad: ' + JSON.stringify(scriptItem?.text));
 const badge = await sw.evaluate(id => chrome.action.getBadgeText({ tabId: id }), tabId);
@@ -348,6 +356,87 @@ const late = await fbp.evaluate(() => new Promise((resolve) => {
 }));
 ok(late.includes('post-late'), 'Facebook: an ad filled in late, on a page that never stops changing, is still caught: ' + late.join(','));
 await fbp.close();
+await page.bringToFront();
+
+// ClickFix: a fake captcha copies a command; it is replaced and a warning is shown
+{
+  const ctxB = browser.defaultBrowserContext();
+  for (const origin of [`http://localhost:${PORT}`]) {
+    for (const perm of ['clipboard-read', 'clipboard-sanitized-write', 'clipboard-write']) {
+      await ctxB.overridePermissions(origin, [perm]).catch(() => {});
+    }
+    await ctxB.overridePermissions(origin, ['clipboard-read', 'clipboard-sanitized-write']).catch((e) => console.log('clipboard permissions:', e.message));
+  }
+  const cf = await browser.newPage();
+  await cf.bringToFront();
+  await sw.evaluate(() => chrome.storage.local.set({ lang: 'fr' })); // the tray language, not the browser's
+  await cf.goto(`http://localhost:${PORT}/clickfix.html`, { waitUntil: 'load' });
+  await new Promise((r) => setTimeout(r, 500));
+  const clip = () => cf.evaluate(() => navigator.clipboard.readText());
+  const notice = () => cf.evaluate(() => !!document.querySelector('gogochay-notice'));
+  await cf.click('#verify-api');
+  await new Promise((r) => setTimeout(r, 400));
+  let c = await clip();
+  ok(!c.includes('powershell') && c.includes('GoGoChay'), 'ClickFix (clipboard API): the command never reaches the clipboard: ' + JSON.stringify(c.slice(0, 60)));
+  ok(c.includes('a bloqué'), 'ClickFix: the replacement sentence follows the language chosen in the tray (fr)');
+  await sw.evaluate(() => chrome.storage.local.remove('lang'));
+  await until(notice, 'ClickFix warning');
+  ok(await notice(), 'ClickFix: a warning explains what happened');
+  await cf.evaluate(() => document.querySelector('gogochay-notice')?.remove());
+  await cf.evaluate(() => navigator.clipboard.writeText('reset'));
+  await cf.click('#verify-exec');
+  await new Promise((r) => setTimeout(r, 400));
+  c = await clip();
+  ok(!c.includes('powershell') && c.includes('GoGoChay'), 'ClickFix (execCommand copy): replaced too: ' + JSON.stringify(c.slice(0, 60)));
+
+  // the same page with the guard switched off
+  await cf.evaluate(() => document.querySelector('gogochay-notice')?.remove());
+  await sw.evaluate(() => chrome.storage.local.set({ clickfixGuard: false }));
+  await new Promise((r) => setTimeout(r, 300));
+  await cf.click('#verify-api');
+  await new Promise((r) => setTimeout(r, 400));
+  c = await clip();
+  ok(c.includes('powershell'), 'ClickFix guard off: the page copies what it wants (switch works): ' + JSON.stringify(c.slice(0, 50)) + ' notice=' + (await notice()) + ' title=' + (await cf.title()));
+  await sw.evaluate(() => chrome.storage.local.remove('clickfixGuard'));
+
+  // an install guide that shows its command keeps working
+  await cf.goto(`http://localhost:${PORT}/install.html`, { waitUntil: 'load' });
+  await new Promise((r) => setTimeout(r, 400));
+  await cf.click('#copy');
+  await new Promise((r) => setTimeout(r, 400));
+  c = await clip();
+  ok(c.startsWith('/bin/bash -c') && !(await notice()), 'install guide: a command shown on the page copies normally, no warning');
+  await cf.close();
+}
+
+// Paste guard: a card number pasted on a site with an address warning is held back
+{
+  const pg = await browser.newPage();
+  const pasteInto = (sel, text) => pg.evaluate((s, t) => {
+    const el = document.querySelector(s); el.focus();
+    const dt = new DataTransfer(); dt.setData('text/plain', t);
+    const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+    if (el.dispatchEvent(ev)) el.value += t; // what the browser would do if nobody stopped it
+    return el.value;
+  }, sel, text);
+  await pg.goto(`http://paypa1.com:${PORT}/pay.html`, { waitUntil: 'load' });
+  await new Promise((r) => setTimeout(r, 600));
+  ok((await pasteInto('#card', '4111 1111 1111 1111')) === '', 'paste guard: card number held back on a flagged site');
+  ok(await pg.evaluate(() => !!document.querySelector('gogochay-notice')), 'paste guard: asks first');
+  const overlap = await pg.evaluate(() => {
+    const w = document.querySelector('adtray-warning')?.getBoundingClientRect();
+    const n = document.querySelector('gogochay-notice')?.getBoundingClientRect();
+    return w && n ? Math.round(n.top - w.bottom) : 'missing';
+  });
+  ok(overlap === 0, 'paste guard: the question sits right below the address warning, not over it (gap ' + overlap + ')');
+  await pg.evaluate(() => document.querySelector('adtray-warning')?.remove());
+  await pg.evaluate(() => document.querySelector('gogochay-notice')?.remove());
+  ok((await pasteInto('#name', 'Jean Dupont')) === 'Jean Dupont', 'paste guard: ordinary text pastes normally');
+  await pg.goto(`http://news.test:${PORT}/pay.html`, { waitUntil: 'load' });
+  await new Promise((r) => setTimeout(r, 600));
+  ok((await pasteInto('#card', '4111 1111 1111 1111')) === '4111 1111 1111 1111', 'paste guard: a normal site is never asked');
+  await pg.close();
+}
 await page.bringToFront();
 
 await browser.close(); server.close();

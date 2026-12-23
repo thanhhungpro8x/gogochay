@@ -446,5 +446,46 @@
         "content": "$1"
       }
     }
+  },
+  "cfTitle": {
+    "message": "⚠ Cette page a tenté de copier une commande sur votre ordinateur"
+  },
+  "cfBody": {
+    "message": "GoGoChay l’a remplacée par une phrase inoffensive. Ne collez jamais un texte venant d’un site dans la boîte Exécuter (Windows + R), PowerShell ou le Terminal : c’est ainsi que les escrocs installent des logiciels malveillants (l’astuce « ClickFix »). Une vraie vérification « Je ne suis pas un robot » ne le demande jamais."
+  },
+  "cfCommand": {
+    "message": "Ce que la page voulait copier :"
+  },
+  "cfOk": {
+    "message": "Compris"
+  },
+  "cfReplacement": {
+    "message": "GoGoChay a bloqué une commande que cette page voulait copier. N’exécutez jamais une commande venant d’un site."
+  },
+  "clickfixGuard": {
+    "message": "Bloquer les commandes dangereuses copiées par une page (ClickFix)"
+  },
+  "clickfixHint": {
+    "message": "Repère les fausses pages « Je ne suis pas un robot » qui demandent de coller une commande dans Windows + R ou le Terminal. Ce que vous copiez vous-même n’est jamais modifié."
+  },
+  "pasteTitleCard": {
+    "message": "⚠ Vous allez coller un numéro de carte sur un site signalé"
+  },
+  "pasteTitleIban": {
+    "message": "⚠ Vous allez coller un IBAN sur un site signalé"
+  },
+  "pasteBody": {
+    "message": "GoGoChay a signalé l’adresse de ce site ($X$). Vérifiez que c’est bien le vrai site avant de lui donner cette information.",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "pasteCancel": {
+    "message": "Ne pas coller"
+  },
+  "pasteAnyway": {
+    "message": "Coller quand même"
   }
 }

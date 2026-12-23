@@ -446,5 +446,46 @@
         "content": "$1"
       }
     }
+  },
+  "cfTitle": {
+    "message": "⚠ This page tried to copy a command to your computer"
+  },
+  "cfBody": {
+    "message": "GoGoChay replaced it with a harmless sentence. Never paste text from a website into the Run box (Windows + R), PowerShell or Terminal: that is how scammers install malware (the “ClickFix” trick). A real “I’m not a robot” check never asks you to."
+  },
+  "cfCommand": {
+    "message": "What the page tried to copy:"
+  },
+  "cfOk": {
+    "message": "Got it"
+  },
+  "cfReplacement": {
+    "message": "GoGoChay blocked a command this page tried to copy. Never run commands from a website."
+  },
+  "clickfixGuard": {
+    "message": "Block dangerous commands copied by a page (ClickFix)"
+  },
+  "clickfixHint": {
+    "message": "Catches fake “I’m not a robot” pages that ask you to paste a command into Windows + R or Terminal. Commands you copy yourself are never touched."
+  },
+  "pasteTitleCard": {
+    "message": "⚠ You are about to paste a card number on a site with a warning"
+  },
+  "pasteTitleIban": {
+    "message": "⚠ You are about to paste a bank account number (IBAN) on a site with a warning"
+  },
+  "pasteBody": {
+    "message": "GoGoChay flagged the address of this site ($X$). Make sure it is the real site before giving it this.",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "pasteCancel": {
+    "message": "Don't paste"
+  },
+  "pasteAnyway": {
+    "message": "Paste anyway"
   }
 }

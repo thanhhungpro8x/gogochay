@@ -50,6 +50,17 @@ for await (const file of walk(root)) {
   for (const [re, what] of FORBIDDEN) if (re.test(src)) fail(`${rel}: ${what}`);
 }
 
+// scripts that run inside the page (MAIN world) must stay tiny and powerless: no
+// extension API, and they may only ask GoGoChay's own content script for decisions
+for (const cs of manifest.content_scripts ?? []) {
+  if (cs.world !== 'MAIN') continue;
+  for (const f of cs.js ?? []) {
+    const src = await readFile(path.join(root, f), 'utf8');
+    if (/\b(chrome|browser)\.[A-Za-z]/.test(src)) fail(`${f}: a page-world script must not use extension APIs`);
+    if (src.length > 4000) fail(`${f}: a page-world script must stay small (${src.length} bytes)`);
+  }
+}
+
 // generated data must be data only
 const cosmetic = await readFile(path.join(root, 'data', 'cosmetic.js'), 'utf8');
 const body = cosmetic.split('\n').filter((l) => l && !l.startsWith('//'));

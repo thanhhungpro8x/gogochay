@@ -53,6 +53,10 @@ The bar highlights the fake letters and states the name of the site you are actu
 
 GoGoChay never opens a link to find out where it ends: that would contact the scammer's server (and tell them the message was read), could trigger one-click actions, and scam servers show a clean page to bots anyway. Redirects are covered by the second layer: the address warning on the page you actually land on.
 
+**ClickFix guard** *(new in 1.3, on by default)*. Fake "I'm not a robot" pages put a command in your clipboard and ask you to paste it into the Run box (Windows + R), PowerShell or Terminal, which installs malware. When a page copies such a command (PowerShell, mshta, `curl … | sh`, osascript…) without showing it, or while giving those instructions, GoGoChay copies a harmless sentence instead and explains why. A command shown on an install guide (Homebrew, rustup…) copies normally, and what you copy yourself (Ctrl/Cmd+C, right-click) is never touched. A tiny script runs inside the page only to see clipboard writes; it decides nothing and has no extension access ([source](extension/guard.js), [page part](extension/guard-main.js)).
+
+**Paste guard** *(new in 1.3)*. On a site whose address got a red or yellow warning, pasting a card number (Luhn-checked) or an IBAN (mod-97-checked) asks first: *Don't paste* / *Paste anyway*. Normal sites are never asked.
+
 After install, GoGoChay opens a short **features page** (also reachable from the tray's "Features" link):
 
 ![features page](docs/welcome.png)
@@ -75,7 +79,7 @@ Ad blockers see every page you visit, so you have to trust them. GoGoChay is bui
 | No network requests, ever. No telemetry, no analytics, no remote list updates. | CSP `connect-src 'self'` in `manifest.json`; `scripts/verify.mjs` fails the build on `fetch`/XHR/WebSocket/beacon |
 | No remote or dynamic code (`eval`, remote scripts, `import()`). | CSP `script-src 'self'` + `verify.mjs` |
 | No access to cookies, history, downloads, or request contents. | `permissions` in `manifest.json`, allow-listed in `verify.mjs` |
-| Doesn't store which pages you visit. The only things stored are what *you* set: paused sites, elements you hid, tray language, aggressive-mode setting, address-warning setting and the addresses you marked as trusted. | `chrome.storage.local` keys `paused`, `custom`, `lang`, `aggressive`, `domainCheck`, `linkLevel`, `cookies`, `fbSponsored`, `trustedHosts`, nothing else |
+| Doesn't store which pages you visit. The only things stored are what *you* set: paused sites, elements you hid, tray language, aggressive-mode setting, address-warning setting and the addresses you marked as trusted. | `chrome.storage.local` keys `paused`, `custom`, `lang`, `aggressive`, `domainCheck`, `linkLevel`, `cookies`, `fbSponsored`, `clickfixGuard`, `trustedHosts`, nothing else |
 | No hidden list changes. The filter data comes from each list's GitHub repo at a pinned commit, and CI rebuilds it and fails if the committed files differ. | `lists.config.json`, `.github/workflows/build.yml` |
 
 ### Permissions, explained
@@ -202,6 +206,8 @@ Kiểm tra địa chỉ của trang bạn **thực sự vào**, sau mọi lần 
 * 🟡 **Nhắc vàng**, kiểm tra trước khi đăng nhập: tên có ký tự ngoài a–z (thường là dấu, có thể hợp lệ). GoGoChay chỉ nhắc khi bạn **bấm vào ô mật khẩu hoặc số thẻ**. Kiểu `paypal.com.secure-login.xyz` cũng bị nhắc vàng.
 * Thanh cảnh báo tô các chữ giả và ghi rõ **"Tên trang bạn đang truy cập là: …"**, kèm hai nút *Rời khỏi trang này* và *Tôi biết trang này*.
 * 🔗 **Soi link trước khi bấm** (mới ở bản 1.1): trên Facebook, Messenger, YouTube hay bất kỳ trang nào, link dẫn tới địa chỉ giả có viền đỏ, hiện ghi chú khi rê chuột, và hỏi lại (*Không mở* / *Vẫn mở link*) trước khi mở. Bắt cả link "nói một đằng, đi một nẻo": chữ ghi `vietcombank.com.vn` nhưng thật ra dẫn sang trang khác. Link bọc kiểu `l.facebook.com/l.php?u=…` được bóc ra để soi địa chỉ thật.
+* 🧯 **Chặn ClickFix** (mới ở bản 1.3, mặc định bật): trang "Tôi không phải robot" giả lén chép một lệnh độc vào clipboard rồi bảo bạn dán vào Windows + R hay Terminal. GoGoChay thay lệnh đó bằng một dòng vô hại và giải thích. Lệnh hiện rõ trên trang hướng dẫn cài đặt vẫn copy bình thường; những gì bạn tự copy không bao giờ bị đụng tới.
+* 💳 **Hỏi lại khi dán số thẻ / IBAN** (mới ở bản 1.3) vào trang đang bị cảnh báo đỏ hoặc vàng. Trang bình thường không bao giờ bị hỏi.
 * ⚖️ **Lưu ý:** cảnh báo được đưa ra **tự động**, chỉ dựa trên ký tự trong địa chỉ và mức độ giống tên các trang quen, không xét nội dung trang. Cảnh báo **có thể sai**: có cảnh báo không chứng minh trang đó lừa đảo, và **không có cảnh báo cũng không có nghĩa là trang an toàn**. Tên các thương hiệu chỉ dùng để so sánh; GoGoChay không liên kết với các thương hiệu đó.
 
 **🔒 Riêng tư và minh bạch**
@@ -224,6 +230,8 @@ Kiểm tra địa chỉ của trang bạn **thực sự vào**, sau mọi lần 
 * 🗂 **Plateau** : la liste des pubs masquées sur la page, à réafficher au besoin. **Masquer un élément…** à la souris ou au doigt, pause par site, interface en français, anglais et vietnamien.
 * 🛡 **Fausses adresses** : 🔴 barre rouge pour les noms qui mélangent les alphabets, utilisent des lettres trompeuses ou imitent un site connu (`pаypal.com`, `paypa1.com`, `ameIi.fr`). 🟡 Rappel jaune avant de saisir un mot de passe sur une adresse contenant des caractères hors a–z. Le site réellement consulté est toujours indiqué.
 * 🔗 **Liens vérifiés avant le clic** (nouveau en 1.1) : sur Facebook, Messenger, YouTube ou ailleurs, un lien vers une fausse adresse est entouré de rouge, expliqué au survol et bloqué par un avertissement (*Ne pas ouvrir* / *Ouvrir quand même*). Repère aussi les liens qui affichent un site mais mènent ailleurs (texte `ameli.fr`, destination différente).
+* 🧯 **Anti-ClickFix** (nouveau en 1.3, activé par défaut) : les fausses pages « Je ne suis pas un robot » copient une commande malveillante et demandent de la coller dans Windows + R ou le Terminal. GoGoChay la remplace par une phrase inoffensive et explique pourquoi.
+* 💳 **Collage de carte / IBAN** (nouveau en 1.3) : sur un site signalé, GoGoChay demande avant de coller un numéro de carte ou un IBAN.
 * 🔒 **Confidentialité** : aucune donnée envoyée, permissions minimales, listes reproductibles.
 * ⚖️ **Avertissement** : les alertes sont automatiques et fondées sur les caractères de l’adresse. Elles peuvent se tromper : une alerte ne prouve pas qu’un site est frauduleux, et l’absence d’alerte ne garantit pas qu’un site est sûr. GoGoChay n’est affilié à aucune des marques citées.
 

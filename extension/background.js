@@ -71,6 +71,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // The in-page warning asks for its strings in the chosen language. Only our own
 // content scripts can send this; only our own locale files are returned.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  // a ClickFix copy caught inside a frame: show the warning in the tab's top frame
+  if (msg?.type === 'gogochay:clickfix' && sender.id === chrome.runtime.id && sender.tab?.id != null) {
+    chrome.tabs.sendMessage(sender.tab.id, { type: 'gogochay:clickfix', text: String(msg.text || '').slice(0, 300) }, { frameId: 0 }).catch(() => {});
+    return false;
+  }
   if (msg?.type === 'adtray:cookieSelectors' && sender.id === chrome.runtime.id) {
     cookieSelectors(String(msg.host || '').toLowerCase()).then(reply, () => reply([]));
     return true;

@@ -1,6 +1,6 @@
 {
   "name": "gogochay",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Open-source, privacy-first ad blocker for Chrome and Safari that collects hidden ads into a tray instead of throwing them away.",
   "private": true,
   "type": "module",

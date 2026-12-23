@@ -18,9 +18,19 @@
   for (let parts = host.split('.').slice(1); parts.length >= 2; parts = parts.slice(1)) hostChain.push(parts.join('.'));
   const onList = (list) => hostChain.some((h) => list.includes(h));
 
+  // GoGoChay's own additions, for ad placeholders the public lists miss. Kept to boxes
+  // that only ever hold an ad (each one seen on a real site, see the comment).
+  const EXTRA_GENERIC = [
+    '.tead-inread-placeholder', // Teads "Publicité" grey box left in articles (bfmtv.com, 2026-12)
+    '.ds-ad-slot-ctn', '.ds-area--pub', // "La suite après cette publicité" empty bands (lemonde.fr, 2026-12)
+    '.ds-home__pub', // "Contenus partenaires" paid partner block (lemonde.fr, 2026-12)
+    '.adslot__container', // 300px empty white band at the top (marmiton.org, 2026-12)
+    '[id^="banner-"]:has(a[href*="logging.admicro.vn"])', // Admicro CMS banners (tuoitre.vn, kenh14.vn…, 2026-12)
+  ];
+
   function selectorsForPage() {
     if (onList(COSMETIC.elemHide)) return [];
-    const set = new Set(onList(COSMETIC.genericHide) ? [] : COSMETIC.generic);
+    const set = new Set(onList(COSMETIC.genericHide) ? [] : [...COSMETIC.generic, ...EXTRA_GENERIC]);
     for (const h of hostChain) for (const s of COSMETIC.specific[h] || []) set.add(s);
     for (const h of hostChain) for (const s of COSMETIC.exceptions[h] || []) set.delete(s);
     return [...set].filter((s) => !hasTopLevelComma(s));
@@ -253,6 +263,49 @@
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   }
 
+  // ---- ClickFix guard (on by default) -----------------------------------------
+  // Fake "I'm not a robot" pages put a command in your clipboard and ask you to paste it
+  // into Win+R / PowerShell / Terminal. guard.js tells such a copy from a normal one; a
+  // blocked command is replaced by a harmless sentence and a warning is shown.
+  let clickfixOn = true;
+  let topNotice = null; // set below, top frame only
+  chrome.storage.local.get('clickfixGuard').then(({ clickfixGuard = true }) => { clickfixOn = clickfixGuard; });
+  chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.clickfixGuard) clickfixOn = c.clickfixGuard.newValue !== false; });
+  let cfReplacement = chrome.i18n.getMessage('cfReplacement') || 'GoGoChay blocked a command this page tried to copy.';
+  document.documentElement?.setAttribute('data-gogochay-cf', cfReplacement);
+
+  function clickfixBlocks(text) {
+    if (!clickfixOn || !self.GoGoChayGuard) return false;
+    return self.GoGoChayGuard.classifyCommand(text, document.body?.innerText || '').block;
+  }
+  function clickfixCaught(text) {
+    const cmd = String(text).replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (isTop) topNotice?.(cmd);
+    else chrome.runtime.sendMessage({ type: 'gogochay:clickfix', text: cmd }).catch(() => {});
+  }
+  // navigator.clipboard.writeText / write, seen by guard-main.js in the page
+  window.addEventListener('gogochay-clipboard', (e) => {
+    if (e instanceof CustomEvent && clickfixBlocks(e.detail)) { e.preventDefault(); clickfixCaught(e.detail); }
+  });
+  // document.execCommand('copy') and copy handlers. A copy you make yourself
+  // (Ctrl/Cmd+C or the right-click menu) is never touched.
+  let userCopyAt = 0;
+  window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'x')) userCopyAt = Date.now(); }, true);
+  window.addEventListener('contextmenu', () => { userCopyAt = Date.now() + 20000; }, true);
+  window.addEventListener('copy', (e) => {
+    if (Date.now() - userCopyAt < 1500) return;
+    let text = e.clipboardData?.getData('text/plain') || '';
+    if (!text) {
+      const a = document.activeElement;
+      text = a && typeof a.value === 'string' && a.selectionEnd > a.selectionStart
+        ? a.value.slice(a.selectionStart, a.selectionEnd) : String(document.getSelection() || '');
+    }
+    if (!clickfixBlocks(text)) return;
+    e.clipboardData?.setData('text/plain', cfReplacement);
+    e.preventDefault();
+    clickfixCaught(text);
+  });
+
   if (!isTop) return; // the tray only talks to the top frame
 
   // ---- spoofed-domain warning --------------------------------------------------
@@ -266,6 +319,13 @@
     const use = self.AdTrayLang?.pick(lang);
     if (use) strings = await chrome.runtime.sendMessage({ type: 'adtray:messages', lang: use }).catch(() => null);
   }
+
+  // the sentence put in the clipboard follows the language chosen in the tray too
+  loadStrings().then(() => {
+    if (!strings) return;
+    cfReplacement = msg('cfReplacement');
+    document.documentElement?.setAttribute('data-gogochay-cf', cfReplacement);
+  }).catch(() => {});
 
   // r: a domain-check result. link: { url, newTab } when warning about a link before
   // it is opened (then the bar offers "Don't open" / "Open anyway").
@@ -387,8 +447,78 @@
     document.documentElement.append(hostEl);
   }
 
+  // A plain warning bar (same look as the address warning): title, lines, buttons.
+  function showNotice({ risk = 'high', title, lines = [], code = '', buttons = [] }) {
+    document.querySelector('gogochay-notice')?.remove();
+    const hostEl = document.createElement('gogochay-notice');
+    const shadow = hostEl.attachShadow({ mode: 'closed' });
+    const style = document.createElement('style');
+    style.textContent = `
+      :host { all: initial; position: fixed; inset: 0 0 auto 0; z-index: 2147483647; }
+      .bar { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff;
+             background: #b3261e; padding: 14px 18px; box-shadow: 0 4px 20px rgba(0,0,0,.35); }
+      .bar.warn { background: #9a5b00; }
+      h1 { font-size: 16px; margin: 0 0 6px; font-weight: 700; }
+      p { margin: 4px 0; max-width: 900px; }
+      pre { background: rgba(0,0,0,.3); padding: 6px 8px; border-radius: 6px; margin: 6px 0; max-width: 900px;
+            white-space: pre-wrap; word-break: break-all; font: 12.5px/1.4 ui-monospace, Menlo, monospace; max-height: 4.5em; overflow: hidden; }
+      .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+      button { font: inherit; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+      .primary { background: #fff; color: #b3261e; font-weight: 700; }
+      .secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); }`;
+    const bar = document.createElement('div');
+    bar.className = 'bar' + (risk === 'warn' ? ' warn' : '');
+    const h = document.createElement('h1');
+    h.textContent = title;
+    bar.append(h);
+    for (const l of lines) { const p = document.createElement('p'); p.textContent = l; bar.append(p); }
+    if (code) { const pre = document.createElement('pre'); pre.textContent = code; bar.append(pre); }
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    for (const b of buttons) {
+      const btn = document.createElement('button');
+      btn.className = b.primary ? 'primary' : 'secondary';
+      btn.textContent = b.label;
+      btn.addEventListener('click', () => { hostEl.remove(); b.onClick?.(); });
+      actions.append(btn);
+    }
+    bar.append(actions);
+    shadow.append(style, bar);
+    // the address warning may already be at the top: sit just below it, never over it
+    const above = document.querySelector('adtray-warning');
+    if (above) hostEl.style.top = Math.round(above.getBoundingClientRect().bottom) + 'px';
+    document.documentElement.append(hostEl);
+  }
+
+  topNotice = async (cmd) => {
+    if (!strings) await loadStrings();
+    showNotice({ title: msg('cfTitle'), lines: [msg('cfBody'), msg('cfCommand')], code: cmd, buttons: [{ label: msg('cfOk'), primary: true }] });
+  };
+
+  // ---- paste guard: card number or IBAN on a page with an address warning --------
+  function startPasteGuard() {
+    document.addEventListener('paste', (e) => {
+      const text = e.clipboardData?.getData('text/plain') || '';
+      const kind = self.GoGoChayGuard?.sensitiveKind(text);
+      if (!kind) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const target = e.target;
+      showNotice({
+        risk: domainResult.risk === 'high' ? 'high' : 'warn',
+        title: msg(kind === 'card' ? 'pasteTitleCard' : 'pasteTitleIban'),
+        lines: [msg('pasteBody', [domainResult.unicode || host])],
+        buttons: [
+          { label: msg('pasteCancel'), primary: true },
+          { label: msg('pasteAnyway'), onClick: () => { target?.focus?.(); document.execCommand('insertText', false, text); } },
+        ],
+      });
+    }, true);
+  }
+
   chrome.storage.local.get(['domainCheck', 'trustedHosts']).then(async ({ domainCheck = true, trustedHosts = [] }) => {
     if (!domainCheck || trustedHosts.includes(host)) return;
+    if (domainResult.risk !== 'none' || domainResult.special?.length) startPasteGuard();
     if (domainResult.risk !== 'none' || domainResult.special?.length) await loadStrings();
     if (domainResult.risk !== 'none') { showDomainWarning(domainResult); return; }
     // Softer note: the name has characters outside a-z (often legitimate, e.g. accents),
@@ -719,6 +849,7 @@
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+    if (msg?.type === 'gogochay:clickfix') { topNotice?.(String(msg.text || '')); return false; }
     // Only our own extension can send runtime messages here; pages cannot.
     switch (msg?.type) {
       case 'adtray:list':

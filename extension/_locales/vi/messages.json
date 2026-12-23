@@ -446,5 +446,46 @@
         "content": "$1"
       }
     }
+  },
+  "cfTitle": {
+    "message": "⚠ Trang này vừa cố chép một lệnh vào máy bạn"
+  },
+  "cfBody": {
+    "message": "GoGoChay đã thay nó bằng một dòng vô hại. Đừng bao giờ dán chữ lấy từ trang web vào hộp Run (Windows + R), PowerShell hay Terminal: đó là cách kẻ gian cài mã độc (chiêu “ClickFix”). Bước xác minh “Tôi không phải robot” thật không bao giờ yêu cầu việc này."
+  },
+  "cfCommand": {
+    "message": "Nội dung trang định chép:"
+  },
+  "cfOk": {
+    "message": "Đã hiểu"
+  },
+  "cfReplacement": {
+    "message": "GoGoChay đã chặn một lệnh mà trang web định chép. Đừng bao giờ chạy lệnh lấy từ trang web."
+  },
+  "clickfixGuard": {
+    "message": "Chặn lệnh nguy hiểm do trang tự chép (ClickFix)"
+  },
+  "clickfixHint": {
+    "message": "Bắt các trang “Tôi không phải robot” giả bảo bạn dán lệnh vào Windows + R hay Terminal. Những gì bạn tự copy không bao giờ bị đụng tới."
+  },
+  "pasteTitleCard": {
+    "message": "⚠ Bạn sắp dán số thẻ ngân hàng vào một trang đang bị cảnh báo"
+  },
+  "pasteTitleIban": {
+    "message": "⚠ Bạn sắp dán số tài khoản (IBAN) vào một trang đang bị cảnh báo"
+  },
+  "pasteBody": {
+    "message": "GoGoChay đã cảnh báo về địa chỉ của trang này ($X$). Hãy chắc đây đúng là trang thật trước khi đưa thông tin này.",
+    "placeholders": {
+      "x": {
+        "content": "$1"
+      }
+    }
+  },
+  "pasteCancel": {
+    "message": "Không dán"
+  },
+  "pasteAnyway": {
+    "message": "Vẫn dán"
   }
 }
