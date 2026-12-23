@@ -1,4 +1,4 @@
-# addons.mozilla.org (AMO): submission kit (GoGoChay 1.2.0)
+# addons.mozilla.org (AMO): submission kit (GoGoChay 1.3.0)
 
 Developer Hub: https://addons.mozilla.org/developers/. Free.
 
@@ -56,6 +56,9 @@ The linter's "coin miner" warning comes from rules/liste_fr.json: it contains ru
 The "unsupported API" warnings (sidePanel, getMatchedRules, setExtensionActionOptions) are Chrome-only calls guarded by feature checks.
 
 Content script on all http/https pages: hides ads, lists hidden elements in the tray, lets the user hide leftover elements, and checks the page hostname for lookalike characters. It sends nothing anywhere.
+
+ClickFix guard (1.3.0): extension/guard-main.js runs in the page world (world: "MAIN") so it can see navigator.clipboard.writeText/write calls made by the page. It is under 4 KB, calls no extension API (verify.mjs checks both) and only dispatches a cancelable DOM event that the isolated content script answers. The decision logic is in extension/guard.js, unit-tested in test/guard.test.mjs.
+Paste guard: on pages already flagged by the address check, pasting a Luhn-valid card number or a mod-97-valid IBAN asks for confirmation. Nothing is stored.
 
 To test the address warning: the logic is in extension/domain-check.js with unit tests in test/domain-check.test.mjs (npm test). In the browser, map a lookalike host to a local page (e.g. "127.0.0.1 xn--pypal-4ve.com" in /etc/hosts, then serve any page on it): a red bar appears at the top.
 Source: https://github.com/thanhhungpro8x/gogochay

@@ -1,4 +1,4 @@
-# Chrome Web Store: submission kit (GoGoChay 1.2.0)
+# Chrome Web Store: submission kit (GoGoChay 1.3.0)
 
 Developer Dashboard: https://chrome.google.com/webstore/devconsole. One-time registration fee: 5 USD.
 
@@ -24,7 +24,7 @@ npm run package            # → dist/gogochay-chrome.zip  (upload this)
 
 ### Detailed description: English
 ```
-GoGoChay blocks ads, shows you what it hid, and warns you when a web address only pretends to be a site you know. Everything runs on your device: no data is ever sent anywhere.
+GoGoChay blocks ads, shows you what it hid, warns you when a web address only pretends to be a site you know, and stops the "paste this command to verify" scam. Everything runs on your device: no data is ever sent anywhere.
 
 🚫 AD BLOCKING
 • Blocks ad requests with EasyList, Liste FR (French sites) and ABPVN (Vietnamese sites). The browser does the blocking itself, so GoGoChay never sees your traffic.
@@ -50,6 +50,15 @@ These warnings are automatic and based only on the characters of the address. Th
 • Links that show one site but go to another (text "vietcombank.com.vn", real target elsewhere) are flagged too.
 • Choose how strict: Off, Basic (default), High, or Maximum, which also asks before any short link (bit.ly, t.co…), for less confident users.
 • GoGoChay never opens a link to test it: that would contact the scammer's server.
+
+⌨️ FAKE "VERIFY YOU'RE HUMAN" TRAPS (CLICKFIX)
+• Some scam pages copy a hidden command to your clipboard, then tell you to press Win+R or open Terminal and paste it "to prove you're human". GoGoChay replaces that command with a harmless warning and explains what happened.
+• Ordinary install guides keep working: commands you copy yourself, or that are shown on the page without trap instructions, are not touched.
+• On by default; can be turned off in the tray.
+
+💳 ASK BEFORE PASTING A CARD NUMBER OR IBAN
+• On a page whose address already looks suspicious, pasting a bank card number or an IBAN asks you to confirm first ("Cancel" / "Paste anyway").
+• The check is done on your device and the number is never stored.
 
 🔒 PRIVACY
 • No network requests, no analytics, no remote code, no remote updates.
@@ -89,6 +98,15 @@ Cảnh báo được đưa ra tự động, chỉ dựa trên ký tự trong đ�
 • Chọn mức: Tắt, Cơ bản (mặc định), Cao, hoặc Rất cao (hỏi lại cả trước mọi link rút gọn như bit.ly, t.co…), hợp cho bố mẹ, ông bà.
 • GoGoChay không bao giờ tự mở thử link, vì như vậy là báo cho kẻ gian biết.
 
+⌨️ BẪY "XÁC MINH BẠN LÀ NGƯỜI" (CLICKFIX)
+• Một số trang lừa đảo lén copy sẵn một lệnh vào bộ nhớ tạm, rồi bảo bạn bấm Win+R hoặc mở Terminal và dán vào "để xác minh". GoGoChay thay lệnh đó bằng một câu cảnh báo vô hại và giải thích cho bạn.
+• Hướng dẫn cài phần mềm bình thường vẫn dùng được: lệnh bạn tự copy, hoặc lệnh hiện rõ trên trang mà không kèm lời dụ, đều không bị đụng tới.
+• Bật sẵn; có thể tắt trong khay.
+
+💳 HỎI LẠI TRƯỚC KHI DÁN SỐ THẺ HAY IBAN
+• Trên trang có địa chỉ đáng ngờ, khi dán số thẻ ngân hàng hoặc IBAN, GoGoChay hỏi bạn xác nhận trước ("Không dán" / "Vẫn dán").
+• Việc kiểm tra làm ngay trên máy, số thẻ không bao giờ được lưu.
+
 🔒 QUYỀN RIÊNG TƯ
 • Không request mạng, không thống kê, không chạy code từ xa, không cập nhật từ xa.
 • Chỉ lưu các cài đặt của bạn, ngay trên máy.
@@ -127,6 +145,15 @@ Ces alertes sont automatiques et ne se fondent que sur les caractères de l'adre
 • Choisissez le niveau : Désactivé, Standard (par défaut), Élevé, ou Maximum, qui demande aussi avant tout lien raccourci (bit.ly, t.co…), pour les moins à l'aise.
 • GoGoChay n'ouvre jamais un lien pour le tester : ce serait prévenir l'escroc.
 
+⌨️ PIÈGES « PROUVEZ QUE VOUS ÊTES HUMAIN » (CLICKFIX)
+• Certaines pages piégées copient en douce une commande dans le presse-papiers, puis vous demandent d'appuyer sur Win+R ou d'ouvrir le Terminal et de la coller « pour vérifier ». GoGoChay remplace cette commande par un avertissement inoffensif et vous explique ce qui s'est passé.
+• Les guides d'installation classiques fonctionnent toujours : les commandes que vous copiez vous-même, ou affichées sur la page sans consigne piège, ne sont pas touchées.
+• Activé par défaut ; désactivable dans le plateau.
+
+💳 CONFIRMATION AVANT DE COLLER UN NUMÉRO DE CARTE OU UN IBAN
+• Sur une page dont l'adresse semble déjà suspecte, coller un numéro de carte bancaire ou un IBAN demande d'abord confirmation (« Annuler » / « Coller quand même »).
+• La vérification se fait sur votre appareil et le numéro n'est jamais enregistré.
+
 🔒 CONFIDENTIALITÉ
 • Aucune requête réseau, aucune statistique, aucun code distant, aucune mise à jour à distance.
 • Seuls vos réglages sont enregistrés, localement.
@@ -140,7 +167,7 @@ Les noms de marques ne servent qu'à la comparaison ; GoGoChay n'est affilié à
 
 **Single purpose**
 ```
-GoGoChay makes web pages safer and cleaner to read: it blocks and hides ads, lists what it hid in a tray, and warns when the page's web address, or a link on it, imitates another site.
+GoGoChay makes web pages safer and cleaner to read: it blocks and hides ads, lists what it hid in a tray, warns when the page's web address, or a link on it, imitates another site, and stops scam pages from slipping a command into the clipboard.
 ```
 
 **Permission justifications**
@@ -148,10 +175,10 @@ GoGoChay makes web pages safer and cleaner to read: it blocks and hides ads, lis
 | Permission | Justification to paste |
 |---|---|
 | `declarativeNetRequest` | Blocks ad requests with static rule lists bundled in the extension (EasyList, Liste FR, ABPVN). The browser applies the rules; the extension does not read requests. Also used to pause blocking on sites the user chooses. |
-| `storage` | Stores the user's own settings locally: paused sites, elements the user chose to hide, interface language, aggressive mode, address-warning and link-check level, cookie-banner and Facebook options, trusted sites. |
+| `storage` | Stores the user's own settings locally: paused sites, elements the user chose to hide, interface language, aggressive mode, address-warning and link-check level, cookie-banner and Facebook options, clipboard-command guard on/off, trusted sites. |
 | `activeTab` | Shows how many requests were blocked on the tab where the user opened the tray. |
 | `sidePanel` | Lets the user open the tray in Chrome's side panel. |
-| Host permission (content script on all http/https pages) | Needed to hide ad elements on every page, list them in the tray, let the user hide leftover elements, and check the page's address and its links for lookalike characters. Nothing is sent anywhere; the script only talks to the extension's own tray. |
+| Host permission (content script on all http/https pages) | Needed to hide ad elements on every page, list them in the tray, let the user hide leftover elements, and check the page's address and its links for lookalike characters, and catch a page that copies a command into the clipboard (a tiny script in the page context only intercepts clipboard writes and calls no extension API). Nothing is sent anywhere; the script only talks to the extension's own tray. |
 
 **Remote code:** "No, I am not using remote code."
 
